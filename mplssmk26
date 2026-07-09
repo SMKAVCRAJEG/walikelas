@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Manajemen MPLS - Zettbos Theme</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(120% 120% at 50% 10%, #0F172A 40%, #1E1B4B 100%);
+      min-height: 100vh;
+      color: #E2E8F0;
+    }
+    
+    /* Zettbos Glassmorphism */
+    .glass-card {
+      background: rgba(30, 41, 59, 0.45);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    /* Wavy & Organic Pastel Touch */
+    .pastel-pink-glow {
+      background: radial-gradient(circle, rgba(244, 63, 94, 0.15) 0%, transparent 70%);
+    }
+    
+    .pastel-purple-glow {
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
+    }
+    
+    .neon-green-accent {
+      color: #10B981;
+      text-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.4);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.6);
+    }
+
+    .wave-header {
+      clip-path: ellipse(110% 100% at 50% 0%);
+    }
+  </style>
+</head>
+<body class="relative overflow-x-hidden pb-12">
+
+  <!-- Background Decorative Glowing Elements -->
+  <div class="absolute top-0 left-1/4 w-[500px] h-[500px] pastel-pink-glow pointer-events-none -z-10 rounded-full"></div>
+  <div class="absolute bottom-10 right-1/4 w-[600px] h-[600px] pastel-purple-glow pointer-events-none -z-10 rounded-full"></div>
+
+  <!-- CONTAINER UTAMA -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    
+    <!-- HEADER UTAMA APLIKASI -->
+    <header class="flex flex-col sm:flex-row justify-between items-center mb-8 pb-6 border-b border-slate-800 gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-emerald-400 p-[2px]">
+          <div class="w-full h-full bg-slate-950 rounded-2xl flex items-center justify-center">
+            <i class="fa-solid fa-graduation-cap text-xl text-emerald-400"></i>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+            MPLS <span class="bg-emerald-500 text-slate-950 text-xs px-2.5 py-0.5 rounded-full font-bold">2026</span>
+          </h1>
+          <p class="text-xs text-slate-400 font-medium">Sistem Informasi & Manajemen Kedisiplinan</p>
+        </div>
+      </div>
+      
+      <!-- User Badge -->
+      <div id="user-badge" class="hidden flex items-center gap-3 bg-slate-900/80 border border-slate-800 px-4 py-2 rounded-xl">
+        <div class="text-right">
+          <div id="badge-name" class="text-sm font-bold text-white">Guest User</div>
+          <div id="badge-role" class="text-[10px] text-emerald-400 uppercase tracking-widest font-bold">Role</div>
+        </div>
+        <button onclick="logOut()" class="w-8 h-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center justify-center transition-all">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- STATUS ALERTS & TOASTS -->
+    <div id="custom-toast" class="hidden fixed bottom-5 right-5 z-50 glass-card border-l-4 border-emerald-500 p-4 rounded-xl flex items-center gap-3 max-w-sm transition-all duration-300">
+      <div id="toast-icon-box" class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <div>
+        <h4 id="toast-title" class="font-bold text-sm text-white">Sukses</h4>
+        <p id="toast-message" class="text-xs text-slate-300">Operasi berhasil dijalankan.</p>
+      </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE SCREENS -->
+    <main>
+      
+      <!-- SCREEN 1: LOGIN MULTI-USER -->
+      <section id="login-screen" class="max-w-md mx-auto my-12 transition-all duration-300">
+        <div class="glass-card rounded-3xl p-8 border border-white/10 relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl"></div>
+          
+          <div class="text-center mb-8">
+            <h2 class="text-2xl font-extrabold text-white mb-2">Masuk ke Sistem</h2>
+            <p class="text-sm text-slate-400">Gunakan Akun Admin, Panitia, atau Siswa Baru</p>
+          </div>
+          
+          <form onsubmit="event.preventDefault(); prosesLogin();">
+            <div class="space-y-5">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">ID Pengguna (Username/NISN)</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                    <i class="fa-solid fa-user"></i>
+                  </span>
+                  <input type="text" id="login-username" required 
+                    class="w-full pl-10 pr-4 py-3 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-sm text-white transition-all placeholder:text-slate-600"
+                    placeholder="Contoh: admin1 atau REG-2026-0001">
+                </div>
+              </div>
+              
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kata Sandi</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                    <i class="fa-solid fa-lock"></i>
+                  </span>
+                  <input type="password" id="login-password" required
+                    class="w-full pl-10 pr-4 py-3 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-sm text-white transition-all placeholder:text-slate-600"
+                    placeholder="••••••••">
+                </div>
+              </div>
+              
+              <button type="submit" id="btn-login" class="w-full py-3 px-4 bg-gradient-to-r from-pink-500 via-purple-500 to-emerald-500 rounded-xl text-white text-sm font-extrabold hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg">
+                <span>VERIFIKASI AKUN</span>
+                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+              </button>
+            </div>
+          </form>
+
+          <!-- REGISTRASI MANDIRI BUTTON -->
+          <div class="mt-6 text-center">
+            <p class="text-xs text-slate-400 mb-2">Belum memiliki akun MPLS?</p>
+            <button onclick="bukaFormRegistrasi()" class="w-full py-2.5 px-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-emerald-400 text-xs font-bold transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-user-plus"></i> DAFTAR SEBAGAI SISWA BARU
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 1.B - FORMULIR REGISTRASI SISWA BARU BERBASIS 3 TAB INTERAKTIF -->
+      <section id="registrasi-screen" class="hidden max-w-4xl mx-auto my-6 transition-all duration-300">
+        <div class="glass-card rounded-3xl p-6 md:p-8 border border-white/10 relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl"></div>
+          
+          <div class="text-center mb-6">
+            <h2 class="text-2xl font-extrabold text-white mb-1">Registrasi Akun Siswa Baru</h2>
+            <p class="text-xs text-slate-400">Lengkapi formulir registrasi 3-Langkah di bawah ini dengan data asli Anda.</p>
+          </div>
+
+          <!-- Navigasi Langkah Tab Registrasi -->
+          <div class="grid grid-cols-3 gap-1 mb-8 border-b border-slate-800 pb-4 text-center">
+            <button type="button" onclick="switchRegTab(1)" id="reg-tab-btn-1" class="py-2.5 text-xs font-bold border-b-2 border-emerald-500 text-emerald-400 transition-all flex flex-col md:flex-row items-center justify-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-400 flex items-center justify-center text-[10px]">1</span>
+              <span>1. Administrasi</span>
+            </button>
+            <button type="button" onclick="switchRegTab(2)" id="reg-tab-btn-2" class="py-2.5 text-xs font-bold text-slate-500 hover:text-white transition-all flex flex-col md:flex-row items-center justify-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px]">2</span>
+              <span>2. Kontak & Domisili</span>
+            </button>
+            <button type="button" onclick="switchRegTab(3)" id="reg-tab-btn-3" class="py-2.5 text-xs font-bold text-slate-500 hover:text-white transition-all flex flex-col md:flex-row items-center justify-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px]">3</span>
+              <span>3. Profil Belajar</span>
+            </button>
+          </div>
+          
+          <form onsubmit="event.preventDefault(); prosesRegistrasiSiswa();">
+            
+            <!-- LANGKAH 1: DATA UTAMA ADMINISTRASI -->
+            <div id="reg-step-1" class="space-y-4">
+              <div class="border-l-4 border-emerald-500 pl-3 mb-4">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">Langkah 1: Administrasi & Biodata Utama</h3>
+                <p class="text-[11px] text-slate-400">Isi data pokok siswa sesuai kartu identitas resmi / Kartu Keluarga.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">NISN (10 Digit)</label>
+                  <input type="text" id="reg-nisn" required maxlength="10"
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white"
+                    placeholder="Masukkan 10 digit NISN">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">NIK Siswa (16 Digit)</label>
+                  <input type="text" id="reg-nik" required maxlength="16"
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white"
+                    placeholder="Masukkan 16 digit NIK">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Nama Lengkap</label>
+                  <input type="text" id="reg-nama-lengkap" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white"
+                    placeholder="Contoh: Andi Wijaya">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Nama Panggilan</label>
+                  <input type="text" id="reg-nama-panggilan" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white"
+                    placeholder="Contoh: Andi">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Jenis Kelamin</label>
+                  <select id="reg-jk" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Tempat Lahir</label>
+                  <input type="text" id="reg-tempat-lahir" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white"
+                    placeholder="Contoh: Jakarta">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Tanggal Lahir</label>
+                  <input type="text" id="reg-tgl-lahir" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white"
+                    placeholder="Contoh: 12/03/2010">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Agama</label>
+                  <select id="reg-agama" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white">
+                    <option value="Islam">Islam</option>
+                    <option value="Kristen">Kristen</option>
+                    <option value="Katolik">Katolik</option>
+                    <option value="Hindu">Hindu</option>
+                    <option value="Budha">Budha</option>
+                    <option value="Konghucu">Konghucu</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Asal Sekolah (SMP/MTs)</label>
+                  <input type="text" id="reg-asal-sekolah" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white"
+                    placeholder="Contoh: SMP Negeri 1 Tangerang">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Kompetensi Keahlian (Jurusan)</label>
+                  <select id="reg-kompetensi-keahlian" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white">
+                    <option value="Rekayasa Perangkat Lunak (RPL)">Rekayasa Perangkat Lunak (RPL)</option>
+                    <option value="Teknik Komputer & Jaringan (TKJ)">Teknik Komputer & Jaringan (TKJ)</option>
+                    <option value="Multimedia">Multimedia</option>
+                    <option value="Akuntansi">Akuntansi</option>
+                    <option value="Lainnya">Lainnya / Umum</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Pilihan Gugus Kerajaan MPLS</label>
+                <select id="reg-gugus" required
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-emerald-500 text-xs text-white">
+                  <!-- Option diisi dinamis oleh JS -->
+                </select>
+              </div>
+
+              <div class="flex justify-end pt-4">
+                <button type="button" onclick="switchRegTab(2)" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all">
+                  Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- LANGKAH 2: KONTAK DAN DOMISILI (Kuesioner Penyaringan PIP) -->
+            <div id="reg-step-2" class="hidden space-y-4">
+              <div class="border-l-4 border-indigo-500 pl-3 mb-4">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">Langkah 2: Kontak & Domisili</h3>
+                <p class="text-[11px] text-slate-400">Informasi alamat tempat tinggal aktif siswa dan detail kontak darurat orang tua.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">No. HP Siswa</label>
+                  <input type="tel" id="reg-hp-siswa" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white"
+                    placeholder="Contoh: 0895xxxxxxxx">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Alamat Jalan</label>
+                  <input type="text" id="reg-alamat-jalan" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white"
+                    placeholder="Contoh: Jl. Merdeka No. 12A">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">RT / RW</label>
+                  <input type="text" id="reg-rtrw" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white"
+                    placeholder="Contoh: 003/004">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Kelurahan / Desa</label>
+                  <input type="text" id="reg-kelurahan" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white"
+                    placeholder="Contoh: Sukasari">
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Kecamatan</label>
+                  <input type="text" id="reg-kecamatan" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white"
+                    placeholder="Contoh: Tangerang">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Status Tempat Tinggal</label>
+                  <select id="reg-status-tinggal" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white">
+                    <option value="Tinggal dengan Orang Tua">Tinggal dengan Orang Tua</option>
+                    <option value="Tinggal dengan Wali/Kerabat">Tinggal dengan Wali/Kerabat</option>
+                    <option value="Kost/Asrama">Kost / Asrama</option>
+                    <option value="Mandiri">Mandiri</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Moda Transportasi Ke Sekolah</label>
+                  <select id="reg-transportasi" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white">
+                    <option value="Jalan Kaki">Jalan Kaki</option>
+                    <option value="Sepeda / Sepeda Motor">Sepeda / Sepeda Motor</option>
+                    <option value="Mobil Pribadi">Mobil Pribadi / Antar Jemput</option>
+                    <option value="Transportasi Umum (Angkot/Bus)">Transportasi Umum (Angkot/Bus)</option>
+                    <option value="Ojek Online">Ojek Online</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Nama Orang Tua / Wali</label>
+                  <input type="text" id="reg-ortu" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white"
+                    placeholder="Contoh: Slamet Wijaya">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">No. HP Orang Tua / Wali</label>
+                  <input type="tel" id="reg-hp-ortu" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white"
+                    placeholder="Contoh: 0812xxxxxxxx">
+                </div>
+              </div>
+
+              <!-- KUESIONER KRITERIA KELAYAKAN BANTUAN PIP -->
+              <div class="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-500/20 space-y-4">
+                <div class="flex items-center gap-2 border-b border-indigo-850 pb-2">
+                  <i class="fa-solid fa-hand-holding-dollar text-indigo-400"></i>
+                  <span class="text-xs font-extrabold uppercase tracking-wide text-white">Skrining Prioritas Bantuan PIP (Kemensos/Kemdikbud)</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">Kepemilikan Kartu KIP / KKS / PKH</label>
+                    <select id="reg-status-pip-kartu" onchange="toggleInputKartuPIP()" required
+                      class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white font-semibold">
+                      <option value="Tidak Memiliki">Tidak Memiliki Kartu Pengaman Sosial</option>
+                      <option value="KIP (Kartu Indonesia Pintar)">Ya, Memiliki KIP (Kartu Indonesia Pintar)</option>
+                      <option value="KKS (Kartu Keluarga Sejahtera)">Ya, Memiliki KKS (Kartu Keluarga Sejahtera)</option>
+                      <option value="PKH (Program Keluarga Harapan)">Ya, Memiliki PKH (Program Keluarga Harapan)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">Nomor Kartu Sosial (Jika Memiliki)</label>
+                    <input type="text" id="reg-no-kartu-sosial" disabled
+                      class="w-full px-4 py-2.5 bg-slate-900/40 border border-slate-800 rounded-xl text-xs text-slate-500 focus:outline-none focus:border-indigo-500"
+                      placeholder="Aktif jika memilih memiliki kartu">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">Penghasilan Gabungan Orang Tua/Wali per Bulan</label>
+                    <select id="reg-penghasilan-ortu" required
+                      class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white">
+                      <option value="Di bawah Rp 1.000.000">Sangat Rendah ( &lt; Rp 1.000.000 )</option>
+                      <option value="Rp 1.000.000 - Rp 2.000.000">Rendah ( Rp 1.000.000 - Rp 2.000.000 )</option>
+                      <option value="Rp 2.000.000 - Rp 4.000.000">Menengah Rendah ( Rp 2.000.000 - Rp 4.000.000 )</option>
+                      <option value="Di atas Rp 4.000.000">Mampu ( &gt; Rp 4.000.000 )</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">Jumlah Tanggungan Anak Bersekolah / Kuliah</label>
+                    <select id="reg-tanggungan-anak" required
+                      class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-xs text-white">
+                      <option value="1 Anak">1 Anak</option>
+                      <option value="2 Anak">2 Anak</option>
+                      <option value="3 Anak">3 Anak</option>
+                      <option value="4 Anak atau lebih">4 Anak atau lebih</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex justify-between pt-4">
+                <button type="button" onclick="switchRegTab(1)" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all">
+                  <i class="fa-solid fa-arrow-left mr-1"></i> Sebelumnya
+                </button>
+                <button type="button" onclick="switchRegTab(3)" class="px-6 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-xs font-bold transition-all">
+                  Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- LANGKAH 3: PROFIL BELAJAR DAN MINAT -->
+            <div id="reg-step-3" class="hidden space-y-4">
+              <div class="border-l-4 border-purple-500 pl-3 mb-4">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">Langkah 3: Profil Belajar & Minat</h3>
+                <p class="text-[11px] text-slate-400">Analisis kebutuhan pedagogis, pemetaan hobi, serta kesiapan fasilitas belajar di rumah.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Gaya Belajar Dominan</label>
+                  <select id="reg-gaya-belajar" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-xs text-white">
+                    <option value="Visual (Melihat Gambar/Video)">Visual (Melihat Gambar/Video)</option>
+                    <option value="Auditori (Mendengar Penjelasan)">Auditori (Mendengar Penjelasan)</option>
+                    <option value="Kinestetik (Praktek Langsung)">Kinestetik (Praktek Langsung)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Fasilitas Belajar di Rumah</label>
+                  <select id="reg-fasilitas-belajar" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-xs text-white">
+                    <option value="Sangat Lengkap (Laptop, internet, meja belajar)">Sangat Lengkap (Laptop, internet, meja belajar)</option>
+                    <option value="Cukup (Smartphone + internet, meja belajar)">Cukup (Smartphone + internet, meja belajar)</option>
+                    <option value="Kurang (Berbagi perangkat gadget dengan keluarga)">Kurang (Berbagi perangkat gadget dengan keluarga)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Mata Pelajaran yang Disukai</label>
+                  <input type="text" id="reg-mapel" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-xs text-white"
+                    placeholder="Contoh: Matematika, IPA, Bahasa Inggris">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Hobi / Aktivitas Luar Sekolah</label>
+                  <input type="text" id="reg-hobi" required 
+                    class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-xs text-white"
+                    placeholder="Contoh: Coding, Bermain Musik, Basket">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Ekstrakurikuler Pilihan (Eskul)</label>
+                  <select id="reg-eskul" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-xs text-white">
+                    <option value="OSIS / MPK">OSIS / MPK</option>
+                    <option value="Pramuka">Pramuka</option>
+                    <option value="PMR">PMR</option>
+                    <option value="Paskibra">Paskibra</option>
+                    <option value="Rohani Islam (Rohis) / Kristen (Rokris)">Rohani Islam (Rohis) / Kristen (Rokris)</option>
+                    <option value="E-Sports & IT Club">E-Sports & IT Club</option>
+                    <option value="Seni Musik & Tari">Seni Musik & Tari</option>
+                    <option value="Olahraga (Futsal, Basket, Badminton)">Olahraga (Futsal, Basket, Badminton)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Rencana Setelah Lulus Sekolah</label>
+                  <select id="reg-rencana" required
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-xs text-white">
+                    <option value="Langsung Bekerja sesuai Keahlian">Langsung Bekerja sesuai Keahlian</option>
+                    <option value="Melanjutkan Kuliah di PTN/PTS">Melanjutkan Kuliah di PTN/PTS</option>
+                    <option value="Berwirausaha / Bisnis Mandiri">Berwirausaha / Bisnis Mandiri</option>
+                    <option value="Bekerja Sambil Kuliah">Bekerja Sambil Kuliah</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Riwayat Penyakit (Tulis '-' jika tidak ada)</label>
+                <input type="text" id="reg-penyakit" required 
+                  class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700/60 rounded-xl focus:outline-none focus:border-purple-500 text-xs text-white"
+                  placeholder="Contoh: Asma (bawa inhaler) atau Alergi Debu">
+              </div>
+
+              <div class="flex justify-between pt-4 gap-4">
+                <button type="button" onclick="switchRegTab(2)" class="w-1/3 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all">
+                  <i class="fa-solid fa-arrow-left mr-1"></i> Sebelumnya
+                </button>
+                <button type="submit" class="w-2/3 py-3 bg-gradient-to-r from-emerald-500 to-teal-550 hover:opacity-90 text-slate-950 rounded-xl text-xs font-black transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                  <i class="fa-solid fa-user-plus mr-1"></i> PROSES DAFTAR SEKARANG
+                </button>
+              </div>
+            </div>
+            
+          </form>
+        </div>
+      </section>
+
+      <!-- SCREEN 1.C - MODAL AKUN HASIL REGISTRASI -->
+      <section id="result-reg-modal" class="hidden max-w-md mx-auto my-12 transition-all duration-300">
+        <div class="glass-card rounded-3xl p-8 border border-emerald-500/30 relative overflow-hidden text-center">
+          <div class="w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 border border-emerald-500/30">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          
+          <h2 class="text-xl font-extrabold text-white mb-1">Registrasi Berhasil!</h2>
+          <p class="text-xs text-slate-400 mb-6">Salin kredensial akun di bawah ini untuk masuk ke dashboard sistem MPLS.</p>
+          
+          <div class="bg-slate-950/60 rounded-2xl p-5 border border-slate-850 text-left space-y-4 mb-6">
+            <div>
+              <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">ID Pengguna (No Pendaftaran / UserID)</span>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <span id="res-userid" class="text-base font-black text-emerald-400 tracking-wider">REG-2026-0001</span>
+                <button onclick="salinAkunText('res-userid')" class="text-xs text-slate-400 hover:text-white px-2 py-1 bg-slate-900 border border-slate-850 rounded">
+                  <i class="fa-solid fa-copy"></i> Salin
+                </button>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-850 pt-3">
+              <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Kata Sandi (Password)</span>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <span id="res-password" class="text-base font-black text-emerald-400 tracking-wider">X9K3PL</span>
+                <button onclick="salinAkunText('res-password')" class="text-xs text-slate-400 hover:text-white px-2 py-1 bg-slate-900 border border-slate-850 rounded">
+                  <i class="fa-solid fa-copy"></i> Salin
+                </button>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-850 pt-2 text-center text-[10px] text-amber-400 italic">
+              *Harap simpan/screenshot UserID & Password ini baik-baik!
+            </div>
+          </div>
+
+          <button onclick="loginLangsungDenganAkunBaru()" class="w-full py-3 bg-emerald-500 text-slate-950 rounded-xl text-xs font-black hover:bg-emerald-400 transition-all">
+            LOGIN LANGSUNG SEKARANG
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: DASHBOARD ADMIN -->
+      <section id="admin-dashboard" class="hidden space-y-8 transition-all duration-300">
+        
+        <!-- Broadcast Bar & Stats Quick Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Broadcast Quick Control -->
+          <div class="glass-card rounded-2xl p-6 lg:col-span-2 relative overflow-hidden">
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-bullhorn text-pink-400"></i> Broadcast & Informasi Aktif
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Teks Pengumuman (Tampil di Dashboard Siswa)</label>
+                <textarea id="admin-broadcast-input" rows="2" class="w-full p-3 bg-slate-950/60 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-pink-500" placeholder="Ketik pengumuman..."></textarea>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Link Google Form Asesmen</label>
+                  <input type="text" id="admin-link-input" class="w-full p-3 bg-slate-950/60 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-pink-500" placeholder="https://forms.gle/...">
+                </div>
+                <div class="flex items-end">
+                  <button onclick="simpanPengaturanAdmin()" class="w-full py-3 bg-pink-500 text-white rounded-xl text-xs font-bold hover:bg-pink-600 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan & Kirim Real-Time
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total User Count -->
+          <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-emerald-500">
+            <div>
+              <span class="text-xs font-bold uppercase text-slate-400">Database Siswa Baru & User</span>
+              <h2 id="total-users-count" class="text-4xl font-extrabold text-white my-2">0</h2>
+              <p class="text-xs text-slate-500">Total pengguna aktif yang terdaftar di dalam sistem.</p>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-800/60 text-xs flex justify-between text-slate-400">
+              <span>Siswa Terdaftar</span>
+              <span id="sub-siswa-count" class="font-bold text-emerald-400">0 Siswa</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ANALITIK KLASIFIKASI KELAKUAN SISWA -->
+        <div class="glass-card rounded-2xl p-6">
+          <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+            <i class="fa-solid fa-users-viewfinder text-indigo-400"></i> Klasifikasi Karakter Kedisiplinan Siswa
+          </h3>
+          <p class="text-xs text-slate-400 mb-6">Piramida monitoring kepatuhan siswa berdasarkan total kredit poin aktif BK.</p>
+          
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div class="bg-indigo-500/10 border border-indigo-500/20 p-4 rounded-xl text-center relative overflow-hidden">
+              <span class="absolute top-2 right-2 text-indigo-400"><i class="fa-solid fa-award"></i></span>
+              <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Sangat Terpuji</p>
+              <h2 id="class-terpuji" class="text-3xl font-black text-white mt-2">0</h2>
+              <p class="text-[9px] text-slate-500 mt-1">&gt; 100 Poin</p>
+            </div>
+            <div class="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl text-center relative overflow-hidden">
+              <span class="absolute top-2 right-2 text-emerald-400"><i class="fa-solid fa-circle-check"></i></span>
+              <p class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Baik / Aman</p>
+              <h2 id="class-baik" class="text-3xl font-black text-white mt-2">0</h2>
+              <p class="text-[9px] text-slate-500 mt-1">85 - 100 Poin</p>
+            </div>
+            <div class="bg-amber-500/10 border border-amber-500/20 p-4 rounded-xl text-center relative overflow-hidden">
+              <span class="absolute top-2 right-2 text-amber-400"><i class="fa-solid fa-circle-exclamation"></i></span>
+              <p class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Cukup</p>
+              <h2 id="class-cukup" class="text-3xl font-black text-white mt-2">0</h2>
+              <p class="text-[9px] text-slate-500 mt-1">60 - 84 Poin</p>
+            </div>
+            <div class="bg-orange-500/10 border border-orange-500/20 p-4 rounded-xl text-center relative overflow-hidden">
+              <span class="absolute top-2 right-2 text-orange-400"><i class="fa-solid fa-triangle-exclamation"></i></span>
+              <p class="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Kurang (SP)</p>
+              <h2 id="class-kurang" class="text-3xl font-black text-white mt-2">0</h2>
+              <p class="text-[9px] text-slate-500 mt-1">30 - 59 Poin</p>
+            </div>
+            <div class="col-span-2 md:col-span-1 bg-red-500/10 border border-red-500/20 p-4 rounded-xl text-center relative overflow-hidden">
+              <span class="absolute top-2 right-2 text-red-500 animate-pulse"><i class="fa-solid fa-skull"></i></span>
+              <p class="text-[10px] font-bold text-red-400 uppercase tracking-widest">Kritis</p>
+              <h2 id="class-kritis" class="text-3xl font-black text-white mt-2 text-red-500">0</h2>
+              <p class="text-[9px] text-slate-500 mt-1">&lt; 30 Poin</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rekapan Wakasek Kurikulum -->
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-chart-line text-emerald-400"></i> Rekapan Wakasek Kurikulum
+              </h3>
+              <p class="text-xs text-slate-400">Analisis kehadiran gugus harian, top prestasi, dan penindakan kedisiplinan.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <!-- Export Raw Data CSV / Excel -->
+              <button onclick="exportRawDataToCSV()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-file-excel"></i> Export CSV (Excel)
+              </button>
+              <button onclick="exportRekapanToPrint()" class="px-4 py-2 bg-emerald-500 text-slate-950 rounded-xl text-xs font-bold hover:bg-emerald-400 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> Cetak PDF Resmi BK
+              </button>
+            </div>
+          </div>
+
+          <!-- Dashboard Kurikulum Stats Area -->
+          <div id="kurikulum-area" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            
+            <!-- 1. Persentase Kehadiran per Gugus -->
+            <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl space-y-4 max-h-[400px] overflow-y-auto">
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-blue-400"></i> Kehadiran per Gugus
+              </h4>
+              <div id="kurikulum-gugus-list" class="space-y-3">
+                <!-- Template render dinamis -->
+              </div>
+            </div>
+
+            <!-- 2. Top Siswa Berprestasi -->
+            <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl space-y-4 max-h-[400px] overflow-y-auto">
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-star text-amber-400"></i> Top 5 Siswa Berprestasi
+              </h4>
+              <div id="kurikulum-top-prestasi" class="space-y-3 text-xs">
+                <!-- Dynamic Content -->
+              </div>
+            </div>
+
+            <!-- 3. Siswa Bermasalah (Pelanggaran Terbanyak) -->
+            <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl space-y-4 max-h-[400px] overflow-y-auto">
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-rose-400"></i> Top 5 Pelanggaran Terbanyak
+              </h4>
+              <div id="kurikulum-top-pelanggaran" class="space-y-3 text-xs">
+                <!-- Dynamic Content -->
+              </div>
+            </div>
+          </div>
+
+          <!-- SEKSI TABEL BK - SISWA BUTUH PERHATIAN AKIBAT ALFA -->
+          <div class="border-t border-slate-800 pt-6">
+            <h4 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-user-shield text-rose-400"></i> Siswa Butuh Tindakan BK (Eskalasi Peringatan Absensi)
+            </h4>
+            <p class="text-xs text-slate-500 mb-4">Daftar siswa yang secara otomatis terakumulasi mangkir/Alfa dari absensi harian beserta rujukan tindakan.</p>
+            <div class="overflow-x-auto border border-slate-850 rounded-xl bg-slate-950/20">
+              <table class="w-full text-left text-xs min-w-[650px]">
+                <thead>
+                  <tr class="bg-slate-900/60 text-slate-400 font-bold border-b border-slate-800">
+                    <th class="p-3">ID Siswa</th>
+                    <th class="p-3">Nama Lengkap</th>
+                    <th class="p-3">Gugus</th>
+                    <th class="p-3 text-center">Akumulasi Alfa</th>
+                    <th class="p-3 text-center">Poin Pinalti BK</th>
+                    <th class="p-3">Eskalasi Tindakan Sanksi BK</th>
+                  </tr>
+                </thead>
+                <tbody id="bk-alfa-escalation-tbody" class="divide-y divide-slate-800/40">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Management User & Mass-Import Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Mass Import Area -->
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-file-import text-purple-400"></i> Mass-Import User (Excel/CSV)
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">
+              Salin (Copy) data dari spreadsheet Excel / Google Sheets lalu tempel (Paste) di bawah ini. Pastikan format kolom berurutan dan terpisahkan oleh tab/koma:
+              <br><strong class="text-purple-400">[UserID, Nama, Role, Gugus, Password]</strong>
+            </p>
+            <div class="space-y-4">
+              <textarea id="import-tsv-input" rows="6" class="w-full p-3 bg-slate-950/60 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500 font-mono" placeholder="26004	Bayu Pratama	Siswa Baru	GUGUS 2 - KERAJAAN SINGOSARI	siswa456&#10;26005	Dewi Lestari	Siswa Baru	GUGUS 1 - KERAJAAN SRIWIJAYA	siswa789"></textarea>
+              <button onclick="prosesMassImport()" class="w-full py-3 bg-purple-500 text-white rounded-xl text-xs font-bold hover:bg-purple-600 transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-upload"></i> Proses & Daftarkan Massal
+              </button>
+            </div>
+          </div>
+
+          <!-- Log Aktivitas Terakhir -->
+          <div class="glass-card rounded-2xl p-6 flex flex-col">
+            <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-history text-cyan-400"></i> Log Aktivitas Terakhir
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">Sistem memantau audit log real-time dari tindakan admin dan panitia.</p>
+            
+            <div class="flex-grow overflow-y-auto max-h-[220px] bg-slate-950/40 border border-slate-800 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 bg-slate-900/60 text-slate-400">
+                    <th class="p-2.5 font-semibold">Waktu</th>
+                    <th class="p-2.5 font-semibold">User</th>
+                    <th class="p-2.5 font-semibold">Tindakan/Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-log-tbody" class="divide-y divide-slate-800/40">
+                  <!-- Log Data Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: DASHBOARD PANITIA / OSIS -->
+      <section id="panitia-dashboard" class="hidden space-y-8 transition-all duration-300">
+        
+        <!-- Tab Control untuk Absensi & Input Poin Kedisiplinan -->
+        <div class="flex border-b border-slate-800 gap-2 overflow-x-auto pb-[2px]">
+          <button onclick="switchPanitiaTab('absen')" id="tab-absen" class="px-6 py-3 text-sm font-bold text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-2 whitespace-nowrap transition-all">
+            <i class="fa-solid fa-list-check"></i> Absensi Massal "1 Klik"
+          </button>
+          <button onclick="switchPanitiaTab('kedisiplinan')" id="tab-kedisiplinan" class="px-6 py-3 text-sm font-medium text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition-all">
+            <i class="fa-solid fa-shield-halved"></i> Input Kedisiplinan (Poin)
+          </button>
+        </div>
+
+        <!-- Sub-Section 1: Absensi Massal -->
+        <div id="panitia-absen-sec" class="space-y-6">
+          <div class="glass-card rounded-2xl p-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+              <div>
+                <h3 class="text-lg font-bold text-white">Kelola Absensi Harian Siswa</h3>
+                <p class="text-xs text-slate-400">Pilih gugus, tandai status ketidakhadiran, lalu klik simpan untuk pencatatan instan.</p>
+              </div>
+              
+              <!-- Dropdown Gugus Filter -->
+              <div class="flex items-center gap-3 w-full md:w-auto">
+                <label class="text-xs font-bold text-slate-400 whitespace-nowrap uppercase">Gugus:</label>
+                <select id="absen-gugus-select" onchange="muatSiswaAbsensi()" class="w-full md:w-56 p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500">
+                  <!-- Rendered dynamically -->
+                </select>
+              </div>
+            </div>
+
+            <!-- List Absensi Grid/Table -->
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl bg-slate-950/40">
+              <table class="w-full text-left text-xs min-w-[600px]">
+                <thead>
+                  <tr class="bg-slate-900/60 border-b border-slate-800 text-slate-400 font-bold">
+                    <th class="p-4 w-16 text-center">Status</th>
+                    <th class="p-4">ID Siswa (No Pendaftaran)</th>
+                    <th class="p-4">Nama Lengkap</th>
+                    <th class="p-4">Gugus Asal</th>
+                  </tr>
+                </thead>
+                <tbody id="absen-siswa-tbody" class="divide-y divide-slate-800/40">
+                  <!-- List Siswa Diabsen Massal -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-end mt-6">
+              <button onclick="simpanAbsensiPanitia()" class="px-6 py-3 bg-emerald-500 text-slate-950 rounded-xl text-sm font-extrabold hover:bg-emerald-400 active:scale-[0.98] transition-all flex items-center gap-2">
+                <i class="fa-solid fa-circle-check"></i> Simpan Absensi Massal
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-Section 2: Input Kedisiplinan Otomatis & Unggah Foto Bukti -->
+        <div id="panitia-kedisiplinan-sec" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Panel Form Input Poin Otomatis -->
+          <div class="glass-card rounded-2xl p-6 lg:col-span-1 h-fit">
+            <h3 class="text-lg font-bold text-white mb-2">Input Pelanggaran / Prestasi</h3>
+            <p class="text-xs text-slate-400 mb-6">Pilih jenis tindakan, kategori, dan butir peraturan untuk pengisian skor & laporan otomatis.</p>
+            
+            <form onsubmit="event.preventDefault();" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Siswa Terpilih</label>
+                <div class="p-3 bg-slate-950/60 border border-slate-800 rounded-xl">
+                  <div id="poin-selected-nama" class="text-sm font-bold text-white">Pilih Siswa dari tabel kanan</div>
+                  <div id="poin-selected-id" class="text-xs text-slate-500">ID: -</div>
+                  <input type="hidden" id="poin-target-userid">
+                  <input type="hidden" id="poin-target-nama">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Jenis Tindakan</label>
+                <select id="poin-jenis" onchange="updateKategoriDropdown()" class="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500">
+                  <option value="" disabled selected>-- Pilih Jenis Tindakan --</option>
+                  <option value="Prestasi">Prestasi (Poin Positif +)</option>
+                  <option value="Pelanggaran">Pelanggaran (Poin Negatif -)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Kategori Peraturan</label>
+                <select id="poin-kategori" onchange="updateButirDropdown()" class="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500" disabled>
+                  <option value="" disabled selected>-- Pilih Kategori --</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Butir Peraturan</label>
+                <select id="poin-butir" onchange="autoFillPoinDanDeskripsi()" class="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500 font-medium" disabled>
+                  <option value="" disabled selected>-- Pilih Butir Peraturan --</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div class="col-span-1">
+                  <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Skor Poin</label>
+                  <input type="text" id="poin-skor" readonly class="w-full p-3 bg-slate-950/60 border border-slate-800 rounded-xl text-xs text-center font-black text-emerald-400 focus:outline-none" placeholder="0">
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Tindak Lanjut Rekomendasi</label>
+                  <input type="text" id="poin-tindak-lanjut" readonly class="w-full p-3 bg-slate-950/60 border border-slate-800 rounded-xl text-[10px] text-slate-400 italic focus:outline-none truncate" placeholder="Petunjuk BK / Wali Kelas...">
+                </div>
+              </div>
+
+              <!-- FITUR UNGGAH FOTO BUKTI -->
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Unggah Foto Bukti Fisik Kejadian</label>
+                <div class="relative w-full">
+                  <input type="file" id="poin-foto" accept="image/*" onchange="previewFotoBukti(event)" 
+                         class="hidden">
+                  <label for="poin-foto" class="flex items-center justify-center gap-2 p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 rounded-xl text-xs text-indigo-400 font-semibold cursor-pointer transition-all">
+                    <i class="fa-solid fa-camera"></i> <span id="foto-label-text">Pilih File Foto</span>
+                  </label>
+                </div>
+                <!-- Mini Preview Instan -->
+                <div id="foto-preview-container" class="hidden mt-3 p-2 bg-slate-950/40 border border-slate-800 rounded-xl flex items-center gap-3">
+                  <img id="foto-preview-img" src="" class="w-12 h-12 object-cover rounded-lg border border-slate-800">
+                  <div class="flex-grow text-[11px] overflow-hidden">
+                    <p id="foto-preview-name" class="font-bold text-white truncate">-</p>
+                    <button type="button" onclick="hapusPreviewFoto()" class="text-rose-400 font-semibold hover:underline mt-0.5">Hapus Foto</button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Laporan Kejadian & Catatan Khusus</label>
+                <textarea id="poin-keterangan" required class="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500" rows="3" placeholder="Pilih butir peraturan di atas terlebih dahulu untuk memicu draf otomatis, lalu tambahkan detail catatan di sini jika perlu..."></textarea>
+              </div>
+
+              <button type="button" onclick="simpanPoinKedisiplinanFrontend()" class="w-full py-3 bg-purple-500 text-white rounded-xl text-xs font-bold hover:bg-purple-600 transition-all flex items-center justify-center gap-2 shadow-lg">
+                <i class="fa-solid fa-paper-plane"></i> Catat & Update Skor
+              </button>
+            </form>
+          </div>
+
+          <!-- Panel Cari Siswa & Live Search -->
+          <div class="glass-card rounded-2xl p-6 lg:col-span-2">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+              <div>
+                <h3 class="text-lg font-bold text-white">Daftar Cari Siswa</h3>
+                <p class="text-xs text-slate-400">Gunakan live search nama atau ID siswa, klik baris siswa untuk memuat ke form input.</p>
+              </div>
+              
+              <!-- Search Box -->
+              <div class="relative w-full md:w-72">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" id="panitia-search-siswa" oninput="eksekusiLiveSearch()" class="w-full pl-9 pr-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500" placeholder="Cari Nama/NISN...">
+              </div>
+            </div>
+
+            <!-- List Siswa -->
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl bg-slate-950/40 max-h-[420px]">
+              <table class="w-full text-left text-xs min-w-[500px]">
+                <thead>
+                  <tr class="bg-slate-900/60 border-b border-slate-800 text-slate-400 font-bold">
+                    <th class="p-3 w-12">Aksi</th>
+                    <th class="p-3">ID Siswa</th>
+                    <th class="p-3">Nama Lengkap</th>
+                    <th class="p-3">Gugus</th>
+                    <th class="p-3">Total Poin Saat Ini</th>
+                  </tr>
+                </thead>
+                <tbody id="panitia-siswa-search-tbody" class="divide-y divide-slate-800/40">
+                  <!-- Search Results dynamic -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: DASHBOARD SISWA BARU -->
+      <section id="siswa-dashboard" class="hidden space-y-8 transition-all duration-300">
+        
+        <!-- Welcome banner -->
+        <div class="relative glass-card rounded-3xl p-6 md:p-8 overflow-hidden border border-emerald-500/10">
+          <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-tr from-emerald-500/10 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div>
+              <span class="bg-emerald-500/10 text-emerald-400 text-[10px] uppercase font-extrabold tracking-wider px-3 py-1.5 rounded-full border border-emerald-500/20">AKUN RESMI SISWA BARU</span>
+              <h2 id="siswa-welcome" class="text-2xl md:text-3xl font-extrabold text-white mt-3 mb-1">Hai, Selamat Datang!</h2>
+              <p class="text-sm text-slate-400">Selamat menjalani masa pengenalan lingkungan sekolah dengan gembira dan disiplin.</p>
+            </div>
+            
+            <!-- Quick Link Asesmen Google Form -->
+            <div id="siswa-link-box" class="w-full md:w-auto">
+              <a href="#" id="siswa-btn-asesmen" target="_blank" class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-emerald-500 to-teal-550 text-slate-950 font-bold text-sm rounded-2xl shadow-lg hover:shadow-emerald-500/20 active:scale-[0.98] transition-all">
+                <span>KERJAKAN ASESMEN MPLS</span>
+                <i class="fa-solid fa-square-arrow-up-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profil, Absensi Hari Ini & Skor Kedisiplinan -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Card Profil & Gugus -->
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-indigo-500">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Identitas Siswa</span>
+            <div class="mt-4 space-y-3">
+              <div>
+                <p class="text-[10px] text-slate-500 uppercase font-semibold">Nama Lengkap</p>
+                <p id="siswa-profil-nama" class="text-base font-extrabold text-white">-</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-500 uppercase font-semibold">No Pendaftaran / ID Pengguna</p>
+                <p id="siswa-profil-id" class="text-sm font-semibold text-slate-300">-</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-500 uppercase font-semibold">Gugus MPLS</p>
+                <span id="siswa-profil-gugus" class="inline-block mt-1 px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-extrabold rounded-lg">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kehadiran Hari ini -->
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-teal-500 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Presensi Hari Ini</span>
+              <div class="mt-6 flex items-center gap-4">
+                <div id="siswa-absen-icon" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl">
+                  <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div>
+                  <h3 id="siswa-absen-status" class="text-xl font-black text-white">Status</h3>
+                  <p class="text-xs text-slate-400 font-medium">Alfa mengurangi 10 s.d 80 Poin secara akumulatif!</p>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs text-slate-500 mt-4 pt-4 border-t border-slate-800/40 flex justify-between">
+              <span>Total Alfa Terdeteksi</span>
+              <span class="text-red-400 font-black" id="siswa-absen-time">0x Alfa</span>
+            </div>
+          </div>
+
+          <!-- Akumulasi Skor Kedisiplinan -->
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-pink-500 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Skor Kedisiplinan</span>
+              <div class="mt-4 flex justify-between items-center">
+                <div>
+                  <h1 id="siswa-skor-kedisiplinan" class="text-4xl font-extrabold text-white">100</h1>
+                  <p class="text-xs text-slate-400 mt-1">Sistem Reward & Punishment MPLS</p>
+                </div>
+                <div id="siswa-skor-status" class="text-xs font-extrabold px-3 py-1.5 rounded-lg">
+                  Sangat Disiplin
+                </div>
+              </div>
+            </div>
+            <div class="text-xs text-slate-500 mt-4 pt-4 border-t border-slate-800/40 flex justify-between">
+              <span>Minimal Skor Lulus</span>
+              <span class="text-slate-300 font-bold">70 Poin</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Riwayat Poin Detail -->
+        <div class="glass-card rounded-2xl p-6">
+          <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-book text-pink-400"></i> Riwayat Pelanggaran & Prestasi Anda
+          </h3>
+          <div class="overflow-x-auto border border-slate-800 rounded-xl bg-slate-950/40">
+            <table class="w-full text-left text-xs min-w-[500px]">
+              <thead>
+                <tr class="bg-slate-900/60 border-b border-slate-800 text-slate-400 font-bold">
+                  <th class="p-3.5">Waktu Pencatatan</th>
+                  <th class="p-3.5">Jenis Aksi</th>
+                  <th class="p-3.5">Poin</th>
+                  <th class="p-3.5">Keterangan / Kategori</th>
+                  <th class="p-3.5 text-center">Foto Bukti</th>
+                </tr>
+              </thead>
+              <tbody id="siswa-riwayat-poin-tbody" class="divide-y divide-slate-800/40">
+                <!-- Data poin individual siswa -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Banner Pengumuman Broadcast -->
+        <div class="bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-transparent border border-pink-500/20 rounded-2xl p-6 flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-bullhorn text-sm"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-white mb-1">Pengumuman Panitia & Admin:</h4>
+            <p id="siswa-broadcast-box" class="text-xs text-slate-300 leading-relaxed">Belum ada pengumuman hari ini.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- SCREEN 5: DASHBOARD BP / BK (BIMBINGAN KONSELING) -->
+      <section id="bp-dashboard" class="hidden space-y-8 transition-all duration-300">
+        <div class="relative glass-card rounded-3xl p-6 md:p-8 overflow-hidden border border-emerald-500/10">
+          <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-tr from-emerald-500/10 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div>
+              <span class="bg-indigo-500/10 text-indigo-400 text-[10px] uppercase font-extrabold tracking-wider px-3 py-1.5 rounded-full border border-indigo-500/20">PORTAL BK & BP (BIMBINGAN KONSELING)</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white mt-3 mb-1">Monitoring & Rekap Presensi Harian</h2>
+              <p class="text-sm text-slate-400">Pusat data harian kehadiran siswa untuk intervensi bimbingan konseling terarah.</p>
+            </div>
+            <div>
+              <button onclick="fetchBPDashboardData()" class="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-rotate"></i> Sinkronisasi Data Rekap BP
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-day text-indigo-400"></i> Rekapan Kehadiran Harian (Database Log BP/BK)
+          </h3>
+          <div class="overflow-x-auto border border-slate-800 rounded-xl bg-slate-950/40">
+            <table class="w-full text-left text-xs min-w-[750px]">
+              <thead>
+                <tr class="bg-slate-900/60 border-b border-slate-800 text-slate-400 font-bold">
+                  <th class="p-3">Rekap ID</th>
+                  <th class="p-3">Tanggal</th>
+                  <th class="p-3">Gugus</th>
+                  <th class="p-3 text-center">Total Siswa</th>
+                  <th class="p-3 text-center">Hadir</th>
+                  <th class="p-3 text-center">Sakit</th>
+                  <th class="p-3 text-center">Izin</th>
+                  <th class="p-3 text-center">Alfa</th>
+                  <th class="p-3">Siswa Alfa Hari Ini</th>
+                </tr>
+              </thead>
+              <tbody id="bp-rekap-tbody" class="divide-y divide-slate-800/40">
+                <!-- Data BP render dinamis -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- MODAL WARNING UNTUK WALI KELAS JIKA ADA ALFA -->
+  <div id="alfa-alert-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-2xl w-full p-6 md:p-8 border border-rose-500/30 relative overflow-hidden shadow-[0_0_50px_rgba(244,63,94,0.15)]">
+      <div class="absolute -top-10 -right-10 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl"></div>
+      
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-rose-500/10 text-rose-400 rounded-full flex items-center justify-center text-3xl mx-auto mb-3 border border-rose-500/30">
+          <i class="fa-solid fa-triangle-exclamation animate-pulse text-rose-500"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-white">Peringatan Sistem: Siswa Alfa Terdeteksi!</h2>
+        <p class="text-xs text-rose-400 font-semibold">Harap Wali Kelas segera menginformasikan daftar absen tidak hadir ini kepada Wali Murid (Orang Tua).</p>
+      </div>
+
+      <div id="alfa-students-list-container" class="space-y-4 max-h-[300px] overflow-y-auto mb-6 pr-1">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="tutupAlfaAlertModal()" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all border border-slate-750">
+          Selesai & Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING SPINNER (GLOBAL OVERLAY) -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center">
+    <div class="text-center space-y-4">
+      <div class="w-14 h-14 border-4 border-purple-500/30 border-t-emerald-400 rounded-full animate-spin mx-auto"></div>
+      <p class="text-sm font-semibold text-white tracking-widest uppercase animate-pulse">Menghubungkan Server...</p>
+    </div>
+  </div>
+
+  <!-- IN-MEMORY DUMMY STORAGE (Canvas Safe Mode Fallback) -->
+  <script>
+    // State Aplikasi
+    let currentUser = null;
+    let appData = {}; 
+    
+    // Dynamic Environment Checker to prevent load timing issues
+    function checkGoogleScriptActive() {
+      return (typeof google !== 'undefined' && google.script && google.script.run);
+    }
+    
+    // 20 GUGUS KERAJAAN
+    const DAFTAR_GUGUS_ARRAY = [
+      "GUGUS 1 - KERAJAAN SRIWIJAYA",
+      "GUGUS 2 - KERAJAAN SINGOSARI",
+      "GUGUS 3 - KERAJAAN MAJAPAHIT",
+      "GUGUS 4 - KERAJAAN PAJAJARAN",
+      "GUGUS 5 - KERAJAAN MATARAM KUNO",
+      "GUGUS 6 - KERAJAAN KUTAI",
+      "GUGUS 7 - KERAJAAN KADIRI",
+      "GUGUS 8 - KERAJAAN SALAKNEGARA",
+      "GUGUS 9 - KERAJAAN TARUMNEGARA",
+      "GUGUS 10 - KERAJAAN KALINGGA",
+      "GUGUS 11 - KERAJAAN KAHURIPAN",
+      "GUGUS 12 - KERAJAAN KANJURUHAN",
+      "GUGUS 13 - KERAJAAN WIJAYAPURA",
+      "GUGUS 14 - KERAJAAN MELAYU",
+      "GUGUS 15 - KERAJAAN JANGGALA",
+      "GUGUS 16 - KERAJAAN MEDANG",
+      "GUGUS 17 - KERAJAAN ACEH",
+      "GUGUS 18 - KERAJAAN PAJANG",
+      "GUGUS 19 - KERAJAAN BANTEN",
+      "GUGUS 20 - KERAJAAN GOWA TALLO"
+    ];
+
+    // DATABASE REGULASI KREDIT POIN SMK AVICENA RAJEG (JSON ENGINE)
+    const SYSTEM_RULES = {
+      "Pelanggaran": {
+        "Ringan": [
+          { teks: "Terlambat hadir di sekolah atau sesi MPLS/KBM tanpa alasan sah.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Membuang sampah sembarangan.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Atribut seragam tidak lengkap atau tidak sesuai ketentuan sekolah.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Mengoperasikan HP/gadget saat sesi belajar/MPLS tanpa instruksi guru.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Rambut tidak rapi/gondrong (putra) atau riasan wajah/makeup berlebihan dan kuku panjang/diwarnai (putri).", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Memakai aksesoris berlebihan yang tidak sesuai (gelang tali bertumpuk, kalung, atau tindik bagi putra).", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Menyepelekan kebersihan area bangku sendiri (meninggalkan botol kosong, kertas, atau bungkus makanan di laci/bawah meja).", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Membuat kegaduhan kecil saat pergantian jam pelajaran atau memotong pembicaraan guru/pemateri tanpa izin.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Tidak mengucapkan salam atau tidak merespons saat berpapasan dengan guru, staf sekolah, atau tamu.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Menggunakan bahasa kasual/kurang sopan saat berbicara dengan guru/panitia (baik langsung maupun via chat WhatsApp).", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Mengulur waktu atau lambat kembali ke kelas/aula setelah jam istirahat atau ISOMA selesai.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Tidak memakai kaos kaki sesuai ketentuan warna/panjang atau menggunakan sepatu yang dominan berwarna non-hitam.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." },
+          { teks: "Membiarkan lampu kelas, kipas angin, atau proyektor tetap menyala setelah kelas selesai/pulang.", poin: 5, tindakLanjut: "Teguran lisan, pembinaan disiplin positif, komitmen tertulis." }
+        ],
+        "Sedang": [
+          { teks: "Ketidakjujuran akademik (menyontek, plagiarisme tugas/ujian).", poin: 15, tindakLanjut: "Panggilan orang tua, tugas sosial lingkungan sekolah, konseling Guru BK." },
+          { teks: "Membolos atau meninggalkan area sekolah/kegiatan tanpa izin resmi.", poin: 20, tindakLanjut: "Panggilan orang tua, tugas sosial lingkungan sekolah, konseling Guru BK." },
+          { teks: "Merusak, mencoret-coret, atau mengotori fasilitas sarana prasarana sekolah.", poin: 20, tindakLanjut: "Panggilan orang tua, tugas sosial lingkungan sekolah, konseling Guru BK." },
+          { teks: "Provokasi Digital & Ujaran Kebencian: Membuat status, komentar, atau membagikan konten di media sosial yang menyudutkan, mengejek, atau mencemarkan nama baik warga sekolah (guru/teman).", poin: 15, tindakLanjut: "Panggilan orang tua, tugas sosial lingkungan sekolah, konseling Guru BK." },
+          { teks: "Penyalahgunaan Atribut Sekolah: Terlibat dalam aksi tidak terpuji (seperti nongkrong di warung saat jam sekolah, ugal-ugalan berkendara) saat masih mengenakan seragam SMK Avicena Rajeg.", poin: 20, tindakLanjut: "Panggilan orang tua, tugas sosial lingkungan sekolah, konseling Guru BK." },
+          { teks: "Pelanggaran Prosedur Lab/Bengkel (K3): Sengaja mengabaikan SOP keselamatan kerja di laboratorium kejuruan, atau menggunakan alat-alat praktik tanpa izin instruktur yang berisiko merusak alat.", poin: 15, tindakLanjut: "Panggilan orang tua, tugas sosial lingkungan sekolah, konseling Guru BK." },
+          { teks: "Tindakan Asusila Ringan: Berdua-duaan secara tidak wajar/berlebihan di area sekolah yang sepi (melanggar norma kesopanan).", poin: 20, tindakLanjut: "Panggilan orang tua, tugas sosial lingkungan sekolah, konseling Guru BK." },
+          { teks: "Ketidakjujuran Administratif: Memalsukan tanda tangan orang tua, wali kelas, atau panitia pada surat izin, absensi, atau dokumen sekolah lainnya.", poin: 15, tindakLanjut: "Panggilan orang tua, tugas sosial lingkungan sekolah, konseling Guru BK." }
+        ],
+        "Berat": [
+          { teks: "Melakukan perundungan (bullying) fisik, verbal, atau cyberbullying (Pilar Cyber Kindness).", poin: 50, tindakLanjut: "Peringatan Keras (SP), skorsing, pemulihan psikologis, hingga pengembalian ke ortu." },
+          { teks: "Terlibat perkelahian, tawuran, kekerasan fisik, atau tindakan pemerasan.", poin: 75, tindakLanjut: "Peringatan Keras (SP), skorsing, pemulihan psikologis, hingga pengembalian ke ortu." },
+          { teks: "Membawa, mengonsumsi, atau mengedarkan rokok, miras, dan narkoba di lingkungan sekolah.", poin: 100, tindakLanjut: "Peringatan Keras (SP), skorsing, pemulihan psikologis, hingga pengembalian ke ortu." },
+          { teks: "Perjudian (Fisik maupun Online): Terlibat dalam aktivitas judi, termasuk bermain judi online (slot dll) atau menjadi bandar taruhan di area sekolah atau saat menggunakan fasilitas internet sekolah.", poin: 50, tindakLanjut: "Peringatan Keras (SP), skorsing, pemulihan psikologis, hingga pengembalian ke ortu." },
+          { teks: "Penyebaran Konten Pornografi: Menyimpan, menonton bersama, atau menyebarkan foto/video porno di lingkungan sekolah atau melalui grup komunikasi sekolah.", poin: 75, tindakLanjut: "Peringatan Keras (SP), skorsing, pemulihan psikologis, hingga pengembalian ke ortu." },
+          { teks: "Pencurian atau Penggelapan: Mengambil barang, uang, atau hak milik teman, guru, koperasi, maupun inventaris sekolah tanpa izin.", poin: 75, tindakLanjut: "Peringatan Keras (SP), skorsing, pemulihan psikologis, hingga pengembalian ke ortu." },
+          { teks: "Pelecehan Seksual: Melakukan tindakan pelecehan baik secara fisik, verbal, maupun visual yang merendahkan martabat orang lain.", poin: 100, tindakLanjut: "Peringatan Keras (SP), skorsing, pemulihan psikologis, hingga pengembalian ke ortu." },
+          { teks: "Kriminalitas & Senjata Tajam: Membawa senjata tajam/senjata api yang tidak ada kaitannya dengan alat praktik kejuruan resmi, atau terlibat dalam jaringan geng motor terlarang.", poin: 100, tindakLanjut: "Peringatan Keras (SP), skorsing, pemulihan psikologis, hingga pengembalian ke ortu." }
+        ]
+      },
+      "Prestasi": {
+        "Akademik": [
+          { teks: "Meraih peringkat 3 besar paralel atau juara kelas.", poin: 15, tindakLanjut: "Sertifikat penghargaan, publikasi mading/sosmed, prioritas beasiswa internal." },
+          { teks: "Mengikuti/menang lomba karya ilmiah, olimpiade sains, atau lomba akademik tingkat wilayah.", poin: 25, tindakLanjut: "Sertifikat penghargaan, publikasi mading/sosmed, prioritas beasiswa internal." },
+          { teks: "Menciptakan produk inovasi teknologi tepat guna/proyek riset terapan kejuruan.", poin: 30, tindakLanjut: "Sertifikat penghargaan, publikasi mading/sosmed, prioritas beasiswa internal." }
+        ],
+        "Vokasional & Non-Akademik": [
+          { teks: "Mewakili sekolah atau juara dalam ajang Lomba Kompetensi Siswa (LKS) SMK.", poin: 35, tindakLanjut: "Apresiasi panggung upacara, piagam penghargaan, rekam jejak digital positif." },
+          { teks: "Meraih juara bidang olahraga, seni, sastra, atau keagamaan (minimal tingkat kabupaten).", poin: 25, tindakLanjut: "Apresiasi panggung upacara, piagam penghargaan, rekam jejak digital positif." },
+          { teks: "Menampilkan performa terbaik pada pameran karya (showcase) program kejuruan sekolah.", poin: 15, tindakLanjut: "Apresiasi panggung upacara, piagam penghargaan, rekam jejak digital positif." }
+        ],
+        "Karakter & Sosial": [
+          { teks: "Terpilih sebagai Duta Sekolah (Duta Literasi, Kebersihan, atau Cyber Kindness).", poin: 20, tindakLanjut: "Pin disematkan khusus, poin pemutihan kesalahan, rekomendasi jalur prestasi." },
+          { teks: "Konsisten menunjukkan perilaku Profil Pelajar Pancasila (kejujuran ekstrem/membantu sesama).", poin: 15, tindakLanjut: "Pin disematkan khusus, poin pemutihan kesalahan, rekomendasi jalur prestasi." },
+          { teks: "Aktif sebagai penggerak/pengurus inti OSIS atau kepanitiaan sosial sekolah.", poin: 15, tindakLanjut: "Pin disematkan khusus, poin pemutihan kesalahan, rekomendasi jalur prestasi." }
+        ]
+      }
+    };
+
+    // DATABASE DUMMY UNTUK PREVIEW MULUS DI GEMINI CANVAS
+    const DUMMY_FALLBACK_DATABASE = {
+      users: [
+        ["admin1", "Administrator Utama", "Admin", "-", "admin123"],
+        ["osis1", "Budi Santoso (Panitia)", "Panitia/OSIS", "GUGUS 1 - KERAJAAN SRIWIJAYA", "osis123"],
+        ["REG-2026-0001", "Andi Wijaya", "Siswa Baru", "GUGUS 1 - KERAJAAN SRIWIJAYA", "siswa123"],
+        ["REG-2026-0002", "Siti Aminah", "Siswa Baru", "GUGUS 2 - KERAJAAN SINGOSARI", "siswa123"]
+      ],
+      absensi: [
+        ["ABS-20260703-0001", "03/07/2026 07:30:00", "REG-2026-0001", "Andi Wijaya", "GUGUS 1 - KERAJAAN SRIWIJAYA", "Hadir", "osis1"],
+        ["ABS-20260703-0002", "03/07/2026 07:35:00", "REG-2026-0002", "Siti Aminah", "GUGUS 2 - KERAJAAN SINGOSARI", "Alfa", "osis1"]
+      ],
+      poin: [
+        ["POIN-20260703-0001", "03/07/2026 09:00:00", "REG-2026-0001", "Prestasi", 10, "Menang Kuis Wawasan Kebangsaan", "osis1", ""],
+        ["POIN-20260703-0002", "03/07/2026 10:15:00", "REG-2026-0001", "Pelanggaran", -5, "Terlambat Masuk Aula", "osis1", ""]
+      ],
+      pengaturan: {
+        link_asesmen: "https://forms.gle/mpls2026dummy",
+        pengumuman_broadcast: "Selamat datang di MPLS 2026! (DATABASE OFFLINE SIMULASI - OK)",
+        gugus_list: DAFTAR_GUGUS_ARRAY.join(",")
+      },
+      logs: [
+        ["LOG-0001", "03/07/2026 21:00:00", "System", "Inisialisasi database simulator Canvas"],
+        ["LOG-0002", "03/07/2026 21:05:00", "admin1", "Mengupdate status simulator"]
+      ]
+    };
+
+    let selectedFotoBase64 = "";
+    let selectedFotoName = "";
+
+    /**
+     * INITIALIZATION & WINDOW ONLOAD
+     */
+    window.onload = function() {
+      showToast("Selamat Datang", "Aplikasi MPLS siap digunakan.", "info");
+      
+      const regGugusSelect = document.getElementById("reg-gugus");
+      if(regGugusSelect) {
+        regGugusSelect.innerHTML = DAFTAR_GUGUS_ARRAY.map(g => `<option value="${g}">${g}</option>`).join("");
+      }
+      
+      if (!checkGoogleScriptActive()) {
+        console.warn("ZettBOT Warning: Berjalan dalam Mode Simulasi Canvas.");
+        const select = document.getElementById("absen-gugus-select");
+        if(select) {
+          select.innerHTML = DAFTAR_GUGUS_ARRAY.map(g => `<option value="${g.trim()}">${g.trim()}</option>`).join("");
+        }
+      }
+    };
+
+    // CONDITIONAL INPUT KARTU BANTUAN SOSIAL PIP
+    function toggleInputKartuPIP() {
+      const statusSelect = document.getElementById("reg-status-pip-kartu").value;
+      const nomorInput = document.getElementById("reg-no-kartu-sosial");
+      
+      if (statusSelect === "Tidak Memiliki") {
+        nomorInput.disabled = true;
+        nomorInput.value = "";
+        nomorInput.className = "w-full px-4 py-2.5 bg-slate-900/40 border border-slate-800 rounded-xl text-xs text-slate-500 focus:outline-none focus:border-indigo-500";
+        nomorInput.placeholder = "Aktif jika memilih memiliki kartu";
+        nomorInput.required = false;
+      } else {
+        nomorInput.disabled = false;
+        nomorInput.className = "w-full px-4 py-2.5 bg-slate-900 border border-slate-700/60 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500";
+        nomorInput.placeholder = "Masukkan 14 atau 16 digit nomor kartu";
+        nomorInput.required = true;
+      }
+    }
+
+    // Helper isi otomatis demo login
+    function setDemo(u, p) {
+      document.getElementById('login-username').value = u;
+      document.getElementById('login-password').value = p;
+    }
+
+    /**
+     * PREVIEW FOTO BUKTI INSTAN (FRONTEND)
+     */
+    function previewFotoBukti(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      selectedFotoName = file.name;
+      document.getElementById("foto-label-text").innerText = "Ganti Foto (" + file.name.substring(0, 10) + "...)";
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedFotoBase64 = e.target.result;
+        
+        // Render preview image
+        const container = document.getElementById("foto-preview-container");
+        const img = document.getElementById("foto-preview-img");
+        const name = document.getElementById("foto-preview-name");
+        
+        img.src = selectedFotoBase64;
+        name.innerText = file.name;
+        container.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function hapusPreviewFoto() {
+      selectedFotoBase64 = "";
+      selectedFotoName = "";
+      document.getElementById("poin-foto").value = "";
+      document.getElementById("foto-label-text").innerText = "Pilih File Foto";
+      document.getElementById("foto-preview-container").classList.add("hidden");
+    }
+
+    /**
+     * LOGIKA CASCADING DROPDOWN KREDIT POIN OTOMATIS
+     */
+    function updateKategoriDropdown() {
+      const jenis = document.getElementById("poin-jenis").value;
+      const kategoriSelect = document.getElementById("poin-kategori");
+      const butirSelect = document.getElementById("poin-butir");
+      
+      kategoriSelect.innerHTML = '<option value="" disabled selected>-- Pilih Kategori --</option>';
+      butirSelect.innerHTML = '<option value="" disabled selected>-- Pilih Butir Peraturan --</option>';
+      butirSelect.disabled = true;
+      document.getElementById("poin-skor").value = "0";
+      document.getElementById("poin-tindak-lanjut").value = "";
+      document.getElementById("poin-keterangan").value = "";
+      
+      if (!jenis) {
+        kategoriSelect.disabled = true;
+        return;
+      }
+      
+      kategoriSelect.disabled = false;
+      const kategoris = Object.keys(SYSTEM_RULES[jenis]);
+      kategoris.forEach(kat => {
+        const opt = document.createElement("option");
+        opt.value = kat;
+        opt.innerText = kat;
+        kategoriSelect.appendChild(opt);
+      });
+    }
+
+    function updateButirDropdown() {
+      const jenis = document.getElementById("poin-jenis").value;
+      const kat = document.getElementById("poin-kategori").value;
+      const butirSelect = document.getElementById("poin-butir");
+      
+      butirSelect.innerHTML = '<option value="" disabled selected>-- Pilih Butir Peraturan --</option>';
+      document.getElementById("poin-skor").value = "0";
+      document.getElementById("poin-tindak-lanjut").value = "";
+      document.getElementById("poin-keterangan").value = "";
+      
+      if (!kat) {
+        butirSelect.disabled = true;
+        return;
+      }
+      
+      butirSelect.disabled = false;
+      const items = SYSTEM_RULES[jenis][kat];
+      items.forEach((item, index) => {
+        const opt = document.createElement("option");
+        opt.value = index;
+        const displayTxt = item.teks.length > 70 ? item.teks.substring(0, 67) + "..." : item.teks;
+        opt.innerText = `[${jenis === 'Prestasi' ? '+' : '-'}${item.poin} Poin] ${displayTxt}`;
+        butirSelect.appendChild(opt);
+      });
+    }
+
+    function autoFillPoinDanDeskripsi() {
+      const jenis = document.getElementById("poin-jenis").value;
+      const kat = document.getElementById("poin-kategori").value;
+      const index = document.getElementById("poin-butir").value;
+      
+      if (index === "" || index === null) return;
+      
+      const item = SYSTEM_RULES[jenis][kat][index];
+      
+      // Set Bobot Poin
+      const finalScore = (jenis === "Pelanggaran" ? -1 : 1) * item.poin;
+      document.getElementById("poin-skor").value = finalScore;
+      
+      // Set Warna Skor biar keren
+      const skorInput = document.getElementById("poin-skor");
+      if (finalScore < 0) {
+        skorInput.className = "w-full p-3 bg-slate-950/60 border border-slate-800 rounded-xl text-xs text-center font-black text-rose-400 focus:outline-none";
+      } else {
+        skorInput.className = "w-full p-3 bg-slate-950/60 border border-slate-800 rounded-xl text-xs text-center font-black text-emerald-400 focus:outline-none";
+      }
+      
+      // Set Tindak Lanjut
+      document.getElementById("poin-tindak-lanjut").value = item.tindakLanjut;
+      
+      // Set Deskripsi / Keterangan template laporan
+      const draftLaporan = `[Kategori: ${kat}] ${item.teks}\nTindak Lanjut Edukatif: ${item.tindakLanjut}\nDetail Catatan Khusus: `;
+      document.getElementById("poin-keterangan").value = draftLaporan;
+      document.getElementById("poin-keterangan").focus();
+    }
+
+    /**
+     * NAVIGATION REGISTRASI TAB MULTI-STEP
+     */
+    function switchRegTab(stepNumber) {
+      document.getElementById("reg-step-1").classList.add("hidden");
+      document.getElementById("reg-step-2").classList.add("hidden");
+      document.getElementById("reg-step-3").classList.add("hidden");
+      
+      document.getElementById(`reg-step-${stepNumber}`).classList.remove("hidden");
+      
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`reg-tab-btn-${i}`);
+        const badge = btn.querySelector('span:first-child');
+        
+        if (i === stepNumber) {
+          btn.className = "py-2.5 text-xs font-bold border-b-2 border-emerald-500 text-emerald-400 transition-all flex flex-col md:flex-row items-center justify-center gap-2";
+          badge.className = "w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-400 flex items-center justify-center text-[10px]";
+        } else if (i < stepNumber) {
+          btn.className = "py-2.5 text-xs font-bold text-teal-400 hover:text-white transition-all flex flex-col md:flex-row items-center justify-center gap-2";
+          badge.className = "w-5 h-5 rounded-full bg-teal-550/10 border border-teal-400 flex items-center justify-center text-[10px]";
+        } else {
+          btn.className = "py-2.5 text-xs font-bold text-slate-500 hover:text-white transition-all flex flex-col md:flex-row items-center justify-center gap-2";
+          badge.className = "w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px]";
+        }
+      }
+    }
+
+    function bukaFormRegistrasi() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("registrasi-screen").classList.remove("hidden");
+      switchRegTab(1);
+    }
+
+    function kembaliKeLogin() {
+      document.getElementById("registrasi-screen").classList.add("hidden");
+      document.getElementById("result-reg-modal").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    /**
+     * PROSES REGISTRASI MANDIRI SISWA BARU (SAFE DATA PASSING)
+     */
+    function prosesRegistrasiSiswa() {
+      const nisn = document.getElementById("reg-nisn").value.trim();
+      const nik_siswa = document.getElementById("reg-nik").value.trim();
+      const nama_lengkap = document.getElementById("reg-nama-lengkap").value.trim();
+      const nama_panggilan = document.getElementById("reg-nama-panggilan").value.trim();
+      const jenis_kelamin = document.getElementById("reg-jk").value;
+      const tempat_lahir = document.getElementById("reg-tempat-lahir").value.trim();
+      const tanggal_lahir = document.getElementById("reg-tgl-lahir").value.trim();
+      const agama = document.getElementById("reg-agama").value;
+      const asal_sekolah = document.getElementById("reg-asal-sekolah").value.trim();
+      const kompetensi_keahlian = document.getElementById("reg-kompetensi-keahlian").value;
+      const gugus = document.getElementById("reg-gugus").value;
+      
+      const no_hp_siswa = document.getElementById("reg-hp-siswa").value.trim();
+      const alamat_jalan = document.getElementById("reg-alamat-jalan").value.trim();
+      const rt_rw = document.getElementById("reg-rtrw").value.trim();
+      const kelurahan_desa = document.getElementById("reg-kelurahan").value.trim();
+      const kecamatan = document.getElementById("reg-kecamatan").value.trim();
+      const status_tempat_tinggal = document.getElementById("reg-status-tinggal").value;
+      const moda_transportasi = document.getElementById("reg-transportasi").value;
+      const nama_orang_tua_wali = document.getElementById("reg-ortu").value.trim();
+      const no_hp_orang_tua = document.getElementById("reg-hp-ortu").value.trim();
+      
+      const status_kip_kks_pkh = document.getElementById("reg-status-pip-kartu").value;
+      const no_kartu_sosial = document.getElementById("reg-no-kartu-sosial").value.trim();
+      const penghasilan_gabungan_ortu = document.getElementById("reg-penghasilan-ortu").value;
+      const jumlah_tanggungan_anak = document.getElementById("reg-tanggungan-anak").value;
+      
+      const gaya_belajar_dominan = document.getElementById("reg-gaya-belajar").value;
+      const fasilitas_belajar_rumah = document.getElementById("reg-fasilitas-belajar").value;
+      const mapel_disukai = document.getElementById("reg-mapel").value.trim();
+      const hobi = document.getElementById("reg-hobi").value.trim();
+      const eskul_pilihan = document.getElementById("reg-eskul").value;
+      const rencana_setelah_lulus = document.getElementById("reg-rencana").value;
+      const riwayat_penyakit = document.getElementById("reg-penyakit").value.trim();
+
+      if (!nisn || !nik_siswa || !nama_lengkap || !nama_panggilan || !tempat_lahir || !tanggal_lahir || !asal_sekolah ||
+          !no_hp_siswa || !alamat_jalan || !rt_rw || !kelurahan_desa || !kecamatan || !nama_orang_tua_wali || !no_hp_orang_tua ||
+          !mapel_disukai || !hobi || !riwayat_penyakit) {
+        showToast("Form Belum Lengkap", "Harap isi semua kolom pendaftaran pada ke-3 Tab!", "error");
+        return;
+      }
+
+      if (status_kip_kks_pkh !== "Tidak Memiliki" && !no_kartu_sosial) {
+        showToast("Form Belum Lengkap", "Nomor kartu sosial wajib diisi!", "error");
+        return;
+      }
+
+      const payload = {
+        nisn, nik_siswa, nama_lengkap, nama_panggilan, jenis_kelamin, tempat_lahir, tanggal_lahir, agama, asal_sekolah, kompetensi_keahlian, gugus,
+        no_hp_siswa, alamat_jalan, rt_rw, kelurahan_desa, kecamatan, status_tempat_tinggal, moda_transportasi, nama_orang_tua_wali, no_hp_orang_tua,
+        status_kip_kks_pkh, no_kartu_sosial, penghasilan_gabungan_ortu, jumlah_tanggungan_anak,
+        gaya_belajar_dominan, fasilitas_belajar_rumah, mapel_disukai, hobi, eskul_pilihan, rencana_setelah_lulus, riwayat_penyakit
+      };
+
+      toggleLoader(true);
+
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(response) {
+            toggleLoader(false);
+            if (response.success) {
+              tampilkanAkunHasilRegistrasi(response.userId, response.password);
+            } else {
+              showToast("Registrasi Gagal", response.message, "error");
+            }
+          })
+          .withFailureHandler(function(err) {
+            toggleLoader(false);
+            showToast("Koneksi Error", err.toString(), "error");
+          })
+          .registrasiSiswaBaru(payload);
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          const nextSeq = DUMMY_FALLBACK_DATABASE.users.length + 1;
+          const mockId = "REG-2026-" + String(nextSeq).padStart(4, '0');
+          const mockPw = "MOCKPW" + Math.floor(Math.random() * 90 + 10);
+          
+          DUMMY_FALLBACK_DATABASE.users.push([mockId, nama_lengkap, "Siswa Baru", gugus, mockPw]);
+          tampilkanAkunHasilRegistrasi(mockId, mockPw);
+          showToast("Simulasi Sukses", "Pendaftaran simulasi berhasil!", "info");
+        }, 1500);
+      }
+    }
+
+    function tampilkanAkunHasilRegistrasi(userId, password) {
+      document.getElementById("registrasi-screen").classList.add("hidden");
+      document.getElementById("result-reg-modal").classList.remove("hidden");
+      
+      document.getElementById("res-userid").innerText = userId;
+      document.getElementById("res-password").innerText = password;
+    }
+
+    function salinAkunText(elementId) {
+      const textToCopy = document.getElementById(elementId).innerText;
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = textToCopy;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand('copy');
+        showToast("Disalin", `"${textToCopy}" berhasil disalin ke clipboard!`, "success");
+      } catch (err) {
+        showToast("Gagal Salin", "Salin manual text tersebut.", "error");
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    function loginLangsungDenganAkunBaru() {
+      const idBaru = document.getElementById("res-userid").innerText;
+      const pwBaru = document.getElementById("res-password").innerText;
+      
+      document.getElementById("login-username").value = idBaru;
+      document.getElementById("login-password").value = pwBaru;
+      
+      document.getElementById("result-reg-modal").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      
+      prosesLogin();
+    }
+
+    /**
+     * TOASTS, LOADERS & LOGIN PROCESS
+     */
+    function showToast(title, message, type = "success") {
+      const toast = document.getElementById("custom-toast");
+      const tTitle = document.getElementById("toast-title");
+      const tMsg = document.getElementById("toast-message");
+      const iconBox = document.getElementById("toast-icon-box");
+      
+      if (!toast || !tTitle || !tMsg || !iconBox) return;
+      
+      tTitle.innerText = title;
+      tMsg.innerText = message;
+      
+      if (type === "success") {
+        toast.className = "fixed bottom-5 right-5 z-50 glass-card border-l-4 border-emerald-500 p-4 rounded-xl flex items-center gap-3 max-w-sm transition-all duration-300";
+        iconBox.innerHTML = '<i class="fa-solid fa-check"></i>';
+        iconBox.className = "w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400";
+      } else if (type === "error") {
+        toast.className = "fixed bottom-5 right-5 z-50 glass-card border-l-4 border-rose-500 p-4 rounded-xl flex items-center gap-3 max-w-sm transition-all duration-300";
+        iconBox.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+        iconBox.className = "w-8 h-8 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-400";
+      } else {
+        toast.className = "fixed bottom-5 right-5 z-50 glass-card border-l-4 border-blue-500 p-4 rounded-xl flex items-center gap-3 max-w-sm transition-all duration-300";
+        iconBox.innerHTML = '<i class="fa-solid fa-info"></i>';
+        iconBox.className = "w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400";
+      }
+      
+      toast.classList.remove("hidden");
+      setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 4000);
+    }
+
+    function toggleLoader(show) {
+      const overlay = document.getElementById("loading-overlay");
+      if (!overlay) return;
+      if (show) {
+        overlay.classList.remove("hidden");
+      } else {
+        overlay.classList.add("hidden");
+      }
+    }
+
+    function prosesLogin() {
+      try {
+        const u = document.getElementById("login-username").value.trim();
+        const p = document.getElementById("login-password").value.trim();
+        
+        if (u === "" || p === "") {
+          showToast("Gagal", "Username dan password wajib diisi!", "error");
+          return;
+        }
+        
+        toggleLoader(true);
+        
+        if (checkGoogleScriptActive()) {
+          google.script.run
+            .withSuccessHandler(function(response) {
+              try {
+                toggleLoader(false);
+                if (response.success) {
+                  currentUser = response.user;
+                  setupUIAfterLogin();
+                } else {
+                  showToast("Autentikasi Gagal", response.message, "error");
+                }
+              } catch (innerError) {
+                toggleLoader(false);
+                console.error("Internal Render Error: ", innerError);
+                showToast("System Crash", "Gagal merender halaman: " + innerError.toString(), "error");
+              }
+            })
+            .withFailureHandler(function(err) {
+              toggleLoader(false);
+              showToast("Koneksi Error", err.toString(), "error");
+            })
+            .loginUser(u, p);
+        } else {
+          // Fallback Sandbox Canvas
+          setTimeout(() => {
+            toggleLoader(false);
+            const found = DUMMY_FALLBACK_DATABASE.users.find(row => row[0].toLowerCase() === u.toLowerCase() && row[4] === p);
+            if (found) {
+              currentUser = {
+                userId: found[0],
+                nama: found[1],
+                role: found[2],
+                gugus: found[3]
+              };
+              setupUIAfterLogin();
+              showToast("Mode Simulasi", "Berhasil login dengan data dummy offline.", "info");
+            } else {
+              showToast("Gagal", "ID atau password simulasi salah!", "error");
+            }
+          }, 1000);
+        }
+      } catch (globalLoginError) {
+        toggleLoader(false);
+        showToast("Error Login", globalLoginError.toString(), "error");
+      }
+    }
+
+    function setupUIAfterLogin() {
+      if (!currentUser || !currentUser.role) {
+        showToast("Sesi Kosong", "Gagal memproses detail otentikasi peran.", "error");
+        return;
+      }
+
+      // Hide all main interactive screens first
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("panitia-dashboard").classList.add("hidden");
+      document.getElementById("siswa-dashboard").classList.add("hidden");
+      document.getElementById("bp-dashboard").classList.add("hidden");
+
+      // Show and setup User Badge header details
+      document.getElementById("user-badge").classList.remove("hidden");
+      document.getElementById("badge-name").innerText = currentUser.nama;
+      document.getElementById("badge-role").innerText = currentUser.role;
+
+      // REVISI KRITIKAL: Case-Insensitive Role Normalization (Mencegah Blank Screen)
+      const normalizedRole = currentUser.role.toLowerCase().trim();
+      
+      if (normalizedRole === "admin") {
+        document.getElementById("admin-dashboard").classList.remove("hidden");
+        fetchAdminDashboardData();
+      } else if (normalizedRole.includes("panitia") || normalizedRole.includes("osis")) {
+        document.getElementById("panitia-dashboard").classList.remove("hidden");
+        fetchPanitiaDashboardData();
+      } else if (normalizedRole.includes("siswa")) {
+        document.getElementById("siswa-dashboard").classList.remove("hidden");
+        fetchSiswaDashboardData();
+      } else if (normalizedRole.includes("bp") || normalizedRole.includes("bk")) {
+        document.getElementById("bp-dashboard").classList.remove("hidden");
+        fetchBPDashboardData();
+      } else {
+        // Fallback jika tidak ada peran yang cocok, jangan biarkan blank screen!
+        document.getElementById("login-screen").classList.remove("hidden");
+        document.getElementById("user-badge").classList.add("hidden");
+        showToast("Akses Ditolak", "Peran pengguna tidak dikenali sistem: " + currentUser.role, "error");
+      }
+    }
+
+    function logOut() {
+      currentUser = null;
+      document.getElementById("user-badge").classList.add("hidden");
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("panitia-dashboard").classList.add("hidden");
+      document.getElementById("siswa-dashboard").classList.add("hidden");
+      document.getElementById("bp-dashboard").classList.add("hidden");
+      
+      document.getElementById("login-username").value = "";
+      document.getElementById("login-password").value = "";
+      
+      document.getElementById("login-screen").classList.remove("hidden");
+      showToast("Log Out", "Anda telah keluar dari sistem secara aman.", "info");
+    }
+
+    /**
+     * LOGIKA DATA ADMIN & PANITIA
+     */
+    function fetchAdminDashboardData() {
+      toggleLoader(true);
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleLoader(false);
+            if (res.success) {
+              renderAdminUI(res.data);
+            } else {
+              showToast("Gagal mengambil data", res.message, "error");
+            }
+          })
+          .withFailureHandler(function(err) {
+            toggleLoader(false);
+            showToast("Error", err.toString(), "error");
+          })
+          .dapatkanDataDashboard("Admin", currentUser.userId);
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          const mockAdminData = {
+            pengumuman: DUMMY_FALLBACK_DATABASE.pengaturan.pengumuman_broadcast,
+            linkAsesmen: DUMMY_FALLBACK_DATABASE.pengaturan.link_asesmen,
+            gugusList: DUMMY_FALLBACK_DATABASE.pengaturan.gugus_list,
+            logs: DUMMY_FALLBACK_DATABASE.logs,
+            users: DUMMY_FALLBACK_DATABASE.users,
+            rekapanKurikulum : {
+              kehadiranPerGugus: [
+                { gugus: "GUGUS 1 - KERAJAAN SRIWIJAYA", persentase: 100, detail: "1/1 Siswa" },
+                { gugus: "GUGUS 2 - KERAJAAN SINGOSARI", persentase: 0, detail: "0/1 Siswa (1 Alfa)" },
+                { gugus: "GUGUS 3 - KERAJAAN MAJAPAHIT", persentase: 0, detail: "0/0 Siswa (Belum Diabsen)" }
+              ],
+              topBerprestasi: [
+                { nama: "Andi Wijaya", gugus: "GUGUS 1 - KERAJAAN SRIWIJAYA", skor: 105 }
+              ],
+              topBermasalah: [
+                { nama: "Andi Wijaya", gugus: "GUGUS 1 - KERAJAAN SRIWIJAYA", pelanggaran: 1 }
+              ],
+              siswaBermasalahBK: [
+                { userId: "REG-2026-0002", nama: "Siti Aminah", gugus: "GUGUS 2 - KERAJAAN SINGOSARI", alfaCount: 1, demerit: -10, statusSp: "Teguran Lisan", tindakan: "Panitia menghubungi siswa / ortu via WA." }
+              ],
+              klasifikasi: {
+                sangatTerpuji: 1,
+                baik: 1,
+                cukup: 0,
+                kurang: 0,
+                kritis: 0
+              },
+              allPoin: [
+                { logPoinId: "POIN-001", tanggal: "03/07/2026 09:00:00", userId: "REG-2026-0001", jenisAksi: "Prestasi", poin: 10, keterangan: "Menang Kuis Wawasan Kebangsaan", pencatat: "osis1", fotoBukti: "" }
+              ],
+              allSiswa: [
+                { userId: "REG-2026-0001", nama: "Andi Wijaya", gugus: "GUGUS 1 - KERAJAAN SRIWIJAYA", skor: 105 },
+                { userId: "REG-2026-0002", nama: "Siti Aminah", gugus: "GUGUS 2 - KERAJAAN SINGOSARI", skor: 90 }
+              ]
+            }
+          };
+          renderAdminUI(mockAdminData);
+        }, 1000);
+      }
+    }
+
+    function renderAdminUI(data) {
+      try {
+        appData = data;
+        
+        // Helper set text content dengan proteksi safe-null
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val;
+        };
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.innerText = val;
+        };
+
+        setVal("admin-broadcast-input", data.pengumuman || "");
+        setVal("admin-link-input", data.linkAsesmen || "");
+        
+        const allUsers = data.users || [];
+        setTxt("total-users-count", allUsers.length);
+        const totalSiswa = allUsers.filter(u => u[2] === "Siswa Baru").length;
+        setTxt("sub-siswa-count", totalSiswa + " Siswa");
+        
+        // Render Klasifikasi Kelakuan Real-Time
+        const kl = (data.rekapanKurikulum && data.rekapanKurikulum.klasifikasi) || { sangatTerpuji: 0, baik: 0, cukup: 0, kurang: 0, kritis: 0 };
+        setTxt("class-terpuji", kl.sangatTerpuji);
+        setTxt("class-baik", kl.baik);
+        setTxt("class-cukup", kl.cukup);
+        setTxt("class-kurang", kl.kurang);
+        setTxt("class-kritis", kl.kritis);
+
+        const tbody = document.getElementById("admin-log-tbody");
+        if (tbody) {
+          tbody.innerHTML = (data.logs || []).map(row => `
+            <tr class="hover:bg-slate-900/40 text-slate-300">
+              <td class="p-2.5 text-slate-500 font-mono text-[10px]">${row[1] || ''}</td>
+              <td class="p-2.5 font-bold text-slate-400">${row[2] || ''}</td>
+              <td class="p-2.5 font-medium text-white">${row[3] || ''}</td>
+            </tr>
+          `).join("");
+        }
+
+        // Render Absensi per Gugus
+        const gugusCont = document.getElementById("kurikulum-gugus-list");
+        if (gugusCont && data.rekapanKurikulum && data.rekapanKurikulum.kehadiranPerGugus) {
+          gugusCont.innerHTML = data.rekapanKurikulum.kehadiranPerGugus.map(item => {
+            const isBelumDiabsen = item.detail.includes("Belum Diabsen") || item.detail.includes("0/0");
+            const barColorClass = isBelumDiabsen ? "bg-slate-700" : "bg-gradient-to-r from-teal-500 to-emerald-400";
+            const percentTextClass = isBelumDiabsen ? "text-slate-500" : "text-emerald-400";
+            
+            return `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span class="text-slate-300 truncate max-w-[150px] sm:max-w-none">${item.gugus || ''}</span>
+                  <span class="${percentTextClass}">${item.persentase || 0}% <span class="text-[10px] text-slate-500">(${item.detail || ''})</span></span>
+                </div>
+                <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                  <div class="h-full ${barColorClass} rounded-full" style="width: ${item.persentase || 0}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const topPrestasiCont = document.getElementById("kurikulum-top-prestasi");
+        if (topPrestasiCont && data.rekapanKurikulum) {
+          const topP = data.rekapanKurikulum.topBerprestasi || [];
+          topPrestasiCont.innerHTML = topP.length > 0 
+            ? topP.map((s, idx) => `
+              <div class="flex items-center justify-between p-2 bg-slate-950/40 border border-slate-850 rounded-lg">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded bg-amber-400/10 text-amber-400 font-extrabold flex items-center justify-center text-[10px]">${idx+1}</span>
+                  <div>
+                    <p class="font-bold text-white">${s.nama || ''}</p>
+                    <p class="text-[10px] text-slate-500 truncate max-w-[120px]">${s.gugus || ''}</p>
+                  </div>
+                </div>
+                <span class="font-black text-emerald-400">${s.skor || 0} Poin</span>
+              </div>
+            `).join("")
+            : `<p class="text-xs text-slate-500 italic text-center py-4">Belum ada pencatatan prestasi.</p>`;
+        }
+
+        const topPelanggaranCont = document.getElementById("kurikulum-top-pelanggaran");
+        if (topPelanggaranCont && data.rekapanKurikulum) {
+          const topB = data.rekapanKurikulum.topBermasalah || [];
+          topPelanggaranCont.innerHTML = topB.length > 0 
+            ? topB.map((s, idx) => `
+              <div class="flex items-center justify-between p-2 bg-slate-950/40 border border-slate-850 rounded-lg">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded bg-rose-400/10 text-rose-400 font-extrabold flex items-center justify-center text-[10px]">${idx+1}</span>
+                  <div>
+                    <p class="font-bold text-white">${s.nama || ''}</p>
+                    <p class="text-[10px] text-slate-500 truncate max-w-[120px]">${s.gugus || ''}</p>
+                  </div>
+                </div>
+                <span class="font-black text-rose-400">${s.pelanggaran || 0} Pelanggaran</span>
+              </div>
+            `).join("")
+            : `<p class="text-xs text-slate-500 italic text-center py-4">Belum ada riwayat pelanggaran.</p>`;
+        }
+
+        // Render Siswa Bermasalah BK Akibat Absensi Alfa
+        const bkTbody = document.getElementById("bk-alfa-escalation-tbody");
+        if (bkTbody && data.rekapanKurikulum) {
+          const listBK = data.rekapanKurikulum.siswaBermasalahBK || [];
+          if (listBK.length > 0) {
+            bkTbody.innerHTML = listBK.map(s => `
+              <tr class="hover:bg-slate-900/40 text-slate-300">
+                <td class="p-3 font-mono font-bold text-slate-400">${s.userId || ''}</td>
+                <td class="p-3 font-semibold text-white">${s.nama || ''}</td>
+                <td class="p-3 text-[11px] text-slate-400">${s.gugus || ''}</td>
+                <td class="p-3 text-center text-rose-400 font-extrabold">${s.alfaCount || 0}x Alfa</td>
+                <td class="p-3 text-center text-rose-500 font-black">${s.demerit || 0} Poin</td>
+                <td class="p-3">
+                  <span class="px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-bold block w-fit mb-1">${s.statusSp || ''}</span>
+                  <p class="text-[10px] text-slate-400 font-medium">${s.tindakan || ''}</p>
+                </td>
+              </tr>
+            `).join("");
+          } else {
+            bkTbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500 italic">Sangat Bagus! Belum ada siswa baru yang Alfa.</td></tr>`;
+          }
+        }
+      } catch (adminRenderError) {
+        console.error("Fungsi renderAdminUI mengalami crash: ", adminRenderError);
+        showToast("Error Render UI", "Gagal merender data metrik admin: " + adminRenderError.toString(), "error");
+      }
+    }
+
+    function simpanPengaturanAdmin() {
+      const broad = document.getElementById("admin-broadcast-input").value.trim();
+      const link = document.getElementById("admin-link-input").value.trim();
+      
+      toggleLoader(true);
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleLoader(false);
+            if (res.success) {
+              showToast("Berhasil", res.message, "success");
+              fetchAdminDashboardData();
+            } else {
+              showToast("Gagal menyimpan", res.message, "error");
+            }
+          })
+          .withFailureHandler(function(err) {
+            toggleLoader(false);
+            showToast("Error", err.toString(), "error");
+          })
+          .updatePengaturanSistem(broad, link, currentUser.userId);
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          DUMMY_FALLBACK_DATABASE.pengaturan.pengumuman_broadcast = broad;
+          DUMMY_FALLBACK_DATABASE.pengaturan.link_asesmen = link;
+          showToast("Berhasil (Simulasi)", "Konfigurasi dummy berhasil dimodifikasi.", "success");
+        }, 800);
+      }
+    }
+
+    function prosesMassImport() {
+      const txt = document.getElementById("import-tsv-input").value.trim();
+      if (txt === "") {
+        showToast("Error", "Salin dan paste baris data terlebih dahulu!", "error");
+        return;
+      }
+      
+      toggleLoader(true);
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleLoader(false);
+            if (res.success) {
+              showToast("Sukses", res.message, "success");
+              document.getElementById("import-tsv-input").value = "";
+              fetchAdminDashboardData();
+            } else {
+              showToast("Gagal", res.message, "error");
+            }
+          })
+          .withFailureHandler(function(err) {
+            toggleLoader(false);
+            showToast("Error", err.toString(), "error");
+          })
+          .massImportUsers(txt, currentUser.userId);
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          const rows = txt.split("\n");
+          let count = 0;
+          rows.forEach(r => {
+            const cols = r.split(/\t|,/);
+            if (cols.length >= 5) {
+              DUMMY_FALLBACK_DATABASE.users.push([cols[0], cols[1], cols[2], cols[3], cols[4]]);
+              count++;
+            }
+          });
+          showToast("Sukses (Simulasi)", `Berhasil menyimulasikan impor ${count} user baru.`, "success");
+          document.getElementById("import-tsv-input").value = "";
+          fetchAdminDashboardData();
+        }, 1200);
+      }
+    }
+
+    // EXPORT LAPORAN RAW DATA KE FORMAT CSV
+    function exportRawDataToCSV() {
+      try {
+        if (!appData || !appData.rekapanKurikulum || !appData.rekapanKurikulum.allSiswa) {
+          showToast("Data Kosong", "Belum ada data siswa untuk diekspor.", "error");
+          return;
+        }
+        
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "UserID (No Pendaftaran),Nama Siswa,Gugus MPLS,Skor Poin Aktif,Klasifikasi Kelakuan\n";
+        
+        appData.rekapanKurikulum.allSiswa.forEach(s => {
+          let kategori = "Cukup";
+          if (s.skor > 100) kategori = "Sangat Terpuji";
+          else if (s.skor >= 85) kategori = "Baik";
+          else if (s.skor >= 60) kategori = "Cukup";
+          else if (s.skor >= 30) kategori = "Kurang (SP)";
+          else kategori = "Kritis (Korsleting)";
+          
+          csvContent += `"${s.userId}","${s.nama}","${s.gugus}",${s.skor},"${kategori}"\n`;
+        });
+        
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "REKAPAN_BK_MPLS_2026.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast("Ekspor Berhasil", "File CSV siap dibuka di Microsoft Excel.", "success");
+      } catch (err) {
+        showToast("Gagal Ekspor", err.toString(), "error");
+      }
+    }
+
+    // MEKANISME FORMAT DOKUMEN RESMI (KOP SURAT STANDAR SMK AVICENA & TABEL PENINDAKAN BK)
+    function exportRekapanToPrint() {
+      let printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        showToast("Pop-up Diblokir", "Harap izinkan akses pop-up pada browser Anda untuk cetak PDF.", "error");
+        return;
+      }
+      
+      const metrics = appData.rekapanKurikulum.klasifikasi || { sangatTerpuji: 0, baik: 0, cukup: 0, kurang: 0, kritis: 0 };
+      const allPoinLogs = appData.rekapanKurikulum.allPoin || [];
+      const listSiswaBermasalahBK = appData.rekapanKurikulum.siswaBermasalahBK || [];
+      
+      let tableRowsAbsen = appData.rekapanKurikulum.kehadiranPerGugus.map(item => `
+        <tr><td>${item.gugus}</td><td style="text-align:center;">${item.persentase}%</td><td style="text-align:center;">${item.detail}</td></tr>
+      `).join("");
+
+      // Render Baris Laporan Pelanggaran
+      let caseLogsRows = allPoinLogs.length > 0 ? allPoinLogs.map(item => {
+        let labelPoin = item.poin > 0 ? `<span style="color:green;font-weight:bold;">+${item.poin}</span>` : `<span style="color:red;font-weight:bold;">${item.poin}</span>`;
+        let imgTag = "-";
+        
+        if (item.fotoBukti && item.fotoBukti.startsWith("http")) {
+          imgTag = `<a href="${item.fotoBukti}" target="_blank"><img src="${item.fotoBukti}" style="max-width:70px; max-height:70px; object-fit:cover; border-radius:4px; border:1px solid #ddd;" onerror="this.outerHTML='Lihat Foto';"></a>`;
+        }
+        
+        return `
+          <tr>
+            <td>${item.tanggal}</td>
+            <td><strong>${item.userId}</strong></td>
+            <td>${item.jenisAksi}</td>
+            <td style="text-align:center;">${labelPoin}</td>
+            <td>${item.keterangan}</td>
+            <td style="text-align:center;">${imgTag}</td>
+          </tr>
+        `;
+      }).join("") : '<tr><td colspan="6" style="text-align:center;color:gray;font-style:italic;">Belum ada log kasus terdaftar.</td></tr>';
+
+      // Render Baris Eskalasi BK
+      let bkBrows = listSiswaBermasalahBK.length > 0 ? listSiswaBermasalahBK.map(s => `
+        <tr>
+          <td><strong>${s.userId}</strong></td>
+          <td><strong>${s.nama}</strong></td>
+          <td>${s.gugus}</td>
+          <td style="text-align:center;color:red;font-weight:bold;">${s.alfaCount}x Alfa</td>
+          <td style="text-align:center;color:red;font-weight:bold;">${s.demerit} Poin</td>
+          <td><strong>${s.statusSp}</strong><br><span style="font-size:11px;color:#555;">${s.tindakan}</span></td>
+        </tr>
+      `).join("") : '<tr><td colspan="6" style="text-align:center;color:green;font-style:italic;">Luar Biasa! Belum ada kasus siswa Alfa harian terdeteksi.</td></tr>';
+
+      let html = `
+        <html>
+        <head>
+          <title>KOP SURAT RESMI REKAPAN BK - SMK AVICENA RAJEG</title>
+          <style>
+            body { font-family: 'Times New Roman', Times, serif; padding: 25px; color: #111; line-height: 1.4; }
+            
+            /* KOP SURAT STRUKTUR RESMI 100% IDENTIK */
+            .kop-container { 
+              display: flex; 
+              align-items: center; 
+              justify-content: center; 
+              position: relative; 
+              padding-bottom: 5px; 
+            }
+            .kop-logo { 
+              position: absolute; 
+              left: 10px; 
+              top: 50%; 
+              transform: translateY(-50%); 
+              width: 90px; 
+              height: 90px; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center; 
+            }
+            .kop-text { 
+              text-align: center; 
+              width: 100%; 
+              padding-left: 110px; 
+              padding-right: 110px; 
+              box-sizing: border-box; 
+            }
+            .kop-text h2 { 
+              margin: 0; 
+              font-family: 'Times New Roman', Times, serif; 
+              font-size: 15px; 
+              font-weight: bold; 
+              letter-spacing: 0.5px; 
+            }
+            .kop-text h1 { 
+              margin: 3px 0; 
+              font-family: 'Times New Roman', Times, serif; 
+              font-size: 24px; 
+              font-weight: bold; 
+              color: #000; 
+            }
+            .kop-text p { 
+              margin: 2px 0; 
+              font-family: 'Times New Roman', Times, serif; 
+              font-size: 11px; 
+            }
+            .kop-text .kop-alamat, .kop-text .kop-kontak { 
+              font-style: italic; 
+              font-size: 10.5px; 
+            }
+            
+            .kop-line { 
+              border-bottom: 4px double #000; 
+              margin-top: 5px; 
+              margin-bottom: 25px; 
+            }
+
+            .doc-title { text-align: center; font-size: 16px; font-weight: bold; text-decoration: underline; margin-bottom: 20px; text-transform: uppercase; }
+            
+            table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 25px; }
+            th, td { border: 1px solid #000; padding: 7px 10px; text-align: left; font-size: 12px; }
+            th { background-color: #F2F2F2; font-weight: bold; text-transform: uppercase; }
+            
+            .meta-grid { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 15px; }
+            
+            .sig-area { margin-top: 50px; display: flex; justify-content: space-between; font-size: 12px; }
+            .sig-box { text-align: center; width: 220px; }
+            .sig-space { height: 70px; }
+          </style>
+        </head>
+        <body onload="window.print()">
+          
+          <!-- KOP SURAT RESMI (SMK AVICENA RAJEG) -->
+          <div class="kop-container">
+            <div class="kop-logo">
+              <!-- SVG Topi Toga Ungu-Emas -->
+              <svg width="85" height="85" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="60,25 110,48 60,71 10,48" fill="#423E6E" />
+                <path d="M30,58 L30,80 C30,90 90,90 90,80 L90,58 C80,66 40,66 30,58 Z" fill="#312E54" />
+                <circle cx="60" cy="48" r="4" fill="#E5B23E" />
+                <path d="M58,48 C42,50 25,65 25,82" stroke="#E5B23E" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                <polygon points="19,82 31,82 25,100" fill="#E5B23E" />
+              </svg>
+            </div>
+            <div class="kop-text">
+              <h2>YAYASAN PENDIDIKAN AVICENA RAJEG</h2>
+              <h1>SMK AVICENA RAJEG</h1>
+              <p class="kop-izin">Izin Operasional No: 421.5/124-Dispendik/2016 | Akreditasi BAN-SM: A (SANGAT BAIK)</p>
+              <p class="kop-alamat">Jl. Raya Rajeg - Pasar Kemis Km. 02, Sukamanah, Kec. Rajeg, Kab. Tangerang, Banten 15540</p>
+              <p class="kop-kontak">E-mail: info@smkavicena.sch.id | Website: www.smkavicena.sch.id</p>
+            </div>
+          </div>
+          
+          <div class="kop-line"></div>
+
+          <div class="doc-title">REKAPAN KEDISIPLINAN SISWA & AUDIT BK (MPLS 2026)</div>
+          
+          <div class="meta-grid">
+            <div>
+              <strong>Kategori Dokumen:</strong> Laporan Evaluasi MPLS Harian<br>
+              <strong>Dicetak Oleh:</strong> Administrasi Sistem BK
+            </div>
+            <div style="text-align: right;">
+              <strong>Tanggal Cetak:</strong> ${new Date().toLocaleDateString('id-ID')}<br>
+              <strong>Status Database:</strong> Terverifikasi
+            </div>
+          </div>
+
+          <!-- METRIK BK KLASIFIKASI KEPATUHAN -->
+          <h3>I. Tabel Indeks Klasifikasi Perilaku BK (Metrik Kepatuhan)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Klasifikasi Kelakuan</th>
+                <th>Rentang Kredensial Poin</th>
+                <th>Total Terdeteksi (Siswa)</th>
+                <th>Keterangan Tindak Lanjut Standar BK</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Sangat Terpuji</strong></td>
+                <td>&gt; 100 Poin</td>
+                <td style="text-align:center;"><strong>${metrics.sangatTerpuji} Siswa</strong></td>
+                <td>Diberikan Piagam Penghargaan & Jalur Prestasi internal khusus.</td>
+              </tr>
+              <tr>
+                <td><strong>Baik / Aman</strong></td>
+                <td>85 s.d 100 Poin</td>
+                <td style="text-align:center;"><strong>${metrics.baik} Siswa</strong></td>
+                <td>Dinyatakan lulus pembinaan kepatuhan dasar tanpa catatan kasus.</td>
+              </tr>
+              <tr>
+                <td><strong>Cukup</strong></td>
+                <td>60 s.d 84 Poin</td>
+                <td style="text-align:center;"><strong>${metrics.cukup} Siswa</strong></td>
+                <td>Pembinaan persuasif & evaluasi berkala oleh Wali Kelas.</td>
+              </tr>
+              <tr>
+                <td><strong>Kurang (SP)</strong></td>
+                <td>30 s.d 59 Poin</td>
+                <td style="text-align:center;"><strong>${metrics.kurang} Siswa</strong></td>
+                <td>Pemberian Surat Peringatan (SP), konseling terstruktur Guru BK.</td>
+              </tr>
+              <tr>
+                <td><strong>Kritis</strong></td>
+                <td>&lt; 30 Poin</td>
+                <td style="text-align:center;color:red;"><strong>${metrics.kritis} Siswa</strong></td>
+                <td>Skorsing, panggilan orang tua ekstrem, atau pengembalian ke wali murid.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- TABLE PENINDAKAN ESKALASI BK -->
+          <h3>II. Daftar Siswa Butuh Penindakan & Eskalasi BK (Akumulasi Absensi Alfa)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>No. ID</th>
+                <th>Nama Lengkap</th>
+                <th>Gugus MPLS</th>
+                <th style="text-align:center;">Akumulasi Alfa</th>
+                <th style="text-align:center;">Pinalti Poin</th>
+                <th>Rekomendasi Tindakan Sanksi BK</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bkBrows}
+            </tbody>
+          </table>
+
+          <h3>III. Kehadiran Presensi Harian per Gugus</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Gugus</th>
+                <th style="text-align:center;">Persentase</th>
+                <th style="text-align:center;">Detail Siswa</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRowsAbsen}
+            </tbody>
+          </table>
+
+          <h3>IV. Log Pelanggaran & Catatan Kejadian Disiplin</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu Kejadian</th>
+                <th>ID Siswa</th>
+                <th>Jenis Tindakan</th>
+                <th style="text-align:center;">Skor Poin</th>
+                <th>Uraian Deskripsi / Keterangan</th>
+                <th style="text-align:center;">Foto Bukti</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${caseLogsRows}
+            </tbody>
+          </table>
+
+          <div class="sig-area">
+            <div class="sig-box">
+              <p>Mengetahui,</p>
+              <p><strong>Wakasek Kesiswaan / BK</strong></p>
+              <div class="sig-space"></div>
+              <p>_______________________</p>
+              <p>NIP. .........................</p>
+            </div>
+            <div class="sig-box">
+              <p>Tangerang, ${new Date().toLocaleDateString('id-ID')}</p>
+              <p><strong>Ketua Panitia MPLS 2026</strong></p>
+              <div class="sig-space"></div>
+              <p><strong>Budi Santoso, S.Pd.</strong></p>
+              <p>NIP. 19920814 201903 1 011</p>
+            </div>
+          </div>
+
+        </body>
+        </html>
+      `;
+
+      printWindow.document.write(html);
+      printWindow.document.close();
+    }
+
+    function fetchBPDashboardData() {
+      toggleLoader(true);
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleLoader(false);
+            if (res.success) {
+              renderBPUI(res.data);
+            } else {
+              showToast("Gagal mengambil data", res.message, "error");
+            }
+          })
+          .withFailureHandler(function(err) {
+            toggleLoader(false);
+            showToast("Error", err.toString(), "error");
+          })
+          .dapatkanDataDashboard("BP", currentUser.userId);
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          const mockBPData = {
+            rekapBP: [
+              ["RKP-20260703-0001", "03/07/2026", "GUGUS 2 - KERAJAAN SINGOSARI", "1", "0", "0", "0", "1", "Siti Aminah"]
+            ]
+          };
+          renderBPUI(mockBPData);
+        }, 1000);
+      }
+    }
+
+    function renderBPUI(data) {
+      try {
+        const tbody = document.getElementById("bp-rekap-tbody");
+        if (!tbody) return;
+        const rekapList = data.rekapBP || [];
+        if (rekapList.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-500 italic">Belum ada log rekap harian absensi BP terdaftar.</td></tr>`;
+          return;
+        }
+        
+        tbody.innerHTML = rekapList.map(row => `
+          <tr class="hover:bg-slate-900/40 text-slate-300">
+            <td class="p-3 font-mono font-bold text-slate-500">${row[0]}</td>
+            <td class="p-3 font-semibold text-white">${row[1]}</td>
+            <td class="p-3 font-bold text-indigo-400">${row[2]}</td>
+            <td class="p-3 text-center">${row[3]}</td>
+            <td class="p-3 text-center text-emerald-400 font-bold">${row[4]}</td>
+            <td class="p-3 text-center text-blue-400 font-bold">${row[5]}</td>
+            <td class="p-3 text-center text-amber-400 font-bold">${row[6]}</td>
+            <td class="p-3 text-center text-rose-400 font-black">${row[7]}</td>
+            <td class="p-3 text-xs text-rose-300 max-w-[200px] truncate" title="${row[8]}">${row[8]}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        showToast("Render BP Error", err.toString(), "error");
+      }
+    }
+
+    function tunjukkanAlfaAlert(alfaStudents, gugus) {
+      const container = document.getElementById("alfa-students-list-container");
+      if (!container) return;
+      
+      container.innerHTML = alfaStudents.map(student => {
+        // Generate template text pre-formatted WA untuk Wali Kelas ke Wali Murid
+        const waText = `Yth. Bapak/Ibu Wali Murid dari *${student.nama}*,\n\nKami dari Wali Kelas *${gugus}* SMK Avicena Rajeg menginfokan bahwa putra/putri Anda terdeteksi *ALFA* (tidak hadir tanpa keterangan) pada hari ini dalam kegiatan MPLS 2026.\n\nMohon segera konfirmasi alasan ketidakhadiran putra/putri Anda.\nTerima kasih.`;
+        const escapedWaText = encodeURIComponent(waText);
+        
+        return `
+          <div class="p-4 rounded-2xl bg-rose-950/20 border border-rose-500/20 space-y-3">
+            <div class="flex justify-between items-center border-b border-rose-500/10 pb-2">
+              <span class="text-xs font-bold text-rose-400 flex items-center gap-1.5"><i class="fa-solid fa-user-large"></i>${student.nama} (${student.userId})</span>
+              <span class="text-[10px] bg-rose-500/20 text-rose-400 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">Status: Alfa</span>
+            </div>
+            <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-850">
+              <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Template Pesan WhatsApp Wali Murid:</p>
+              <p class="text-xs text-slate-300 leading-relaxed italic whitespace-pre-line">${waText}</p>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button onclick="salinTemplatePesan('${student.userId}')" id="btn-copy-${student.userId}" data-text="${waText.replace(/"/g, '&quot;')}" class="px-3 py-1.5 bg-slate-900 border border-slate-800 hover:text-white rounded text-xs text-slate-400 font-bold transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-copy"></i> Salin Pesan
+              </button>
+              <a href="https://wa.me/?text=${escapedWaText}" target="_blank" class="px-3 py-1.5 bg-emerald-500 text-slate-950 rounded text-xs font-black hover:bg-emerald-400 transition-all flex items-center gap-1.5 shadow-md">
+                <i class="fa-solid fa-share-nodes"></i> Hubungi WA
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+      
+      document.getElementById("alfa-alert-modal").classList.remove("hidden");
+    }
+
+    function salinTemplatePesan(userId) {
+      const btn = document.getElementById("btn-copy-" + userId);
+      if (!btn) return;
+      const textToCopy = btn.getAttribute("data-text");
+      
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = textToCopy;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand('copy');
+        showToast("Disalin", `Pesan Wali Murid berhasil disalin ke clipboard!`, "success");
+      } catch (err) {
+        showToast("Gagal Salin", "Salin manual text tersebut.", "error");
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    function tutupAlfaAlertModal() {
+      document.getElementById("alfa-alert-modal").classList.add("hidden");
+    }
+
+    function simpanAbsensiPanitia() {
+      const selects = document.querySelectorAll("#absen-siswa-tbody select");
+      const absensiArray = [];
+      selects.forEach(sel => {
+        absensiArray.push({
+          userId: sel.getAttribute("data-uid"),
+          nama: sel.getAttribute("data-nama"),
+          gugus: sel.getAttribute("data-gugus"),
+          status: sel.value
+        });
+      });
+      if (absensiArray.length === 0) return;
+      toggleLoader(true);
+      
+      const pencatatId = (currentUser && currentUser.userId) ? currentUser.userId : "Offline_Panitia";
+
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleLoader(false);
+            if (res.success) {
+              showToast("Berhasil", res.message, "success");
+              muatSiswaAbsensi();
+              
+              // PERINGATAN ALERT SISTEM JIKA ADA SISWA ALFA
+              if (res.alfaStudents && res.alfaStudents.length > 0) {
+                tunjukkanAlfaAlert(res.alfaStudents, res.gugus);
+              }
+            }
+          })
+          .withFailureHandler(function() { toggleLoader(false); })
+          .simpanAbsensiMassal(absensiArray, pencatatId);
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          showToast("Simulasi", "Absensi massal berhasil disimpan harian offline.", "success");
+          
+          // Simulasi Alert Siswa Alfa untuk Sandbox
+          const mockAlfa = absensiArray.filter(item => item.status === "Alfa");
+          if (mockAlfa.length > 0) {
+            tunjukkanAlfaAlert(mockAlfa, absensiArray[0].gugus);
+          }
+        }, 800);
+      }
+    }
+
+    function fetchPanitiaDashboardData() {
+      const select = document.getElementById("absen-gugus-select");
+      if (select) {
+        select.innerHTML = DAFTAR_GUGUS_ARRAY.map(g => `<option value="${g.trim()}">${g.trim()}</option>`).join("");
+      }
+      muatSiswaAbsensi();
+    }
+
+    function muatSiswaAbsensi() {
+      const gugus = document.getElementById("absen-gugus-select").value;
+      if (!gugus) return;
+      toggleLoader(true);
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleLoader(false);
+            if (res.success) renderAbsenSiswa(res.data);
+          })
+          .withFailureHandler(function() { toggleLoader(false); })
+          .liveSearchSiswa(gugus, "");
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          const filtered = DUMMY_FALLBACK_DATABASE.users
+            .filter(u => u[2] === "Siswa Baru" && u[3].trim() === gugus.trim())
+            .map(u => ({ userId: u[0], nama: u[1], gugus: u[3] }));
+          renderAbsenSiswa(filtered);
+        }, 500);
+      }
+    }
+
+    function renderAbsenSiswa(data) {
+      const tbody = document.getElementById("absen-siswa-tbody");
+      if (!tbody) return;
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-500 italic">Tidak ada siswa terdaftar di gugus ini.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map(s => `
+        <tr class="hover:bg-slate-900/20 text-slate-300">
+          <td class="p-4">
+            <select data-uid="${s.userId}" data-nama="${s.nama}" data-gugus="${s.gugus}" class="px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs font-semibold focus:outline-none">
+              <option value="Hadir">Hadir</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Izin">Izin</option>
+              <option value="Alfa">Alfa</option>
+            </select>
+          </td>
+          <td class="p-4 font-mono font-bold">${s.userId}</td>
+          <td class="p-4 font-semibold text-white">${s.nama}</td>
+          <td class="p-4 text-slate-400">${s.gugus}</td>
+        </tr>
+      `).join("");
+    }
+
+    function eksekusiLiveSearch() {
+      const kw = document.getElementById("panitia-search-siswa").value;
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res.success) renderPanitiaSearchTable(res.data);
+          })
+          .liveSearchSiswa("", kw);
+      } else {
+        const filtered = DUMMY_FALLBACK_DATABASE.users
+          .filter(u => u[2] === "Siswa Baru" && (u[1].toLowerCase().includes(kw.toLowerCase()) || u[0].toLowerCase().includes(kw.toLowerCase())))
+          .map(u => ({ userId: u[0], nama: u[1], gugus: u[3], totalPoin: 100 }));
+        renderPanitiaSearchTable(filtered);
+      }
+    }
+
+    function renderPanitiaSearchTable(data) {
+      const tbody = document.getElementById("panitia-siswa-search-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = data.map(s => `
+        <tr class="hover:bg-slate-900/20 text-slate-300">
+          <td class="p-3">
+            <button onclick="pilihSiswaPoin('${s.userId}', '${s.nama.replace(/'/g, "\\'")}')" class="px-2 py-1 bg-purple-500/10 border border-purple-500/20 rounded text-purple-400 font-extrabold text-[10px] hover:bg-purple-500 hover:text-white transition-all">Pilih</button>
+          </td>
+          <td class="p-3 font-mono font-bold">${s.userId}</td>
+          <td class="p-3 font-semibold text-white">${s.nama}</td>
+          <td class="p-3 text-slate-400">${s.gugus}</td>
+          <td class="p-3 font-extrabold text-emerald-400">${s.totalPoin} Poin</td>
+        </tr>
+      `).join("");
+    }
+
+    function pilihSiswaPoin(uid, nama) {
+      document.getElementById("poin-selected-nama").innerText = nama;
+      document.getElementById("poin-selected-id").innerText = "ID: " + uid;
+      document.getElementById("poin-target-userid").value = uid;
+      document.getElementById("poin-target-nama").value = nama;
+      showToast("Siswa Terpilih", `${nama} dimuat ke formulir kedisiplinan.`, "info");
+    }
+
+    function simpanPoinKedisiplinanFrontend() {
+      const uid = document.getElementById("poin-target-userid").value;
+      const nama = document.getElementById("poin-target-nama").value;
+      const jenis = document.getElementById("poin-jenis").value;
+      const skor = document.getElementById("poin-skor").value;
+      const ket = document.getElementById("poin-keterangan").value;
+
+      if (!uid) {
+        showToast("Error", "Harap pilih siswa terlebih dahulu dari daftar di kanan!", "error");
+        return;
+      }
+      if (!jenis || !skor) {
+        showToast("Error", "Lengkapi tipe tindakan & butir peraturan!", "error");
+        return;
+      }
+      if (!ket || ket.trim() === "") {
+        showToast("Error", "Laporan kejadian & catatan khusus wajib diisi!", "error");
+        return;
+      }
+
+      toggleLoader(true);
+      
+      // Safe guard untuk parameter nama pencatat/panitia pelaksana
+      const pencatatId = (currentUser && currentUser.userId) ? currentUser.userId : "Offline_Panitia";
+
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleLoader(false);
+            if (res.success) {
+              showToast("Berhasil", res.message, "success");
+              document.getElementById("poin-target-userid").value = "";
+              document.getElementById("poin-selected-nama").innerText = "Pilih Siswa dari tabel kanan";
+              document.getElementById("poin-selected-id").innerText = "ID: -";
+              hapusPreviewFoto();
+              eksekusiLiveSearch();
+            } else {
+              showToast("Gagal", res.message, "error");
+            }
+          })
+          .withFailureHandler(function(err) {
+            toggleLoader(false);
+            showToast("Error", err.toString(), "error");
+          })
+          .simpanPoinKedisiplinan(uid, nama, jenis, skor, ket, pencatatId, selectedFotoBase64, selectedFotoName);
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          showToast("Simulasi", "Kedisiplinan berhasil diupdate offline hulu-ke-hilir.", "success");
+          document.getElementById("poin-target-userid").value = "";
+          document.getElementById("poin-selected-nama").innerText = "Pilih Siswa dari tabel kanan";
+          document.getElementById("poin-selected-id").innerText = "ID: -";
+          hapusPreviewFoto();
+          eksekusiLiveSearch();
+        }, 1000);
+      }
+    }
+
+    function fetchSiswaDashboardData() {
+      toggleLoader(true);
+      if (checkGoogleScriptActive()) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleLoader(false);
+            if (res.success) renderSiswaDashboard(res.data);
+          })
+          .withFailureHandler(function() { toggleLoader(false); })
+          .dapatkanDataDashboard("Siswa Baru", currentUser.userId);
+      } else {
+        setTimeout(() => {
+          toggleLoader(false);
+          const dataSiswaDummy = {
+            pengumuman: DUMMY_FALLBACK_DATABASE.pengaturan.pengumuman_broadcast,
+            linkAsesmen: DUMMY_FALLBACK_DATABASE.pengaturan.link_asesmen,
+            profilSiswa: {
+              userId: currentUser.userId,
+              nama: currentUser.nama,
+              gugus: currentUser.gugus,
+              statusHariIni: "Alfa",
+              totalAlfa: 1,
+              totalSkor: 90,
+              riwayatPoin: [
+                { tanggal: "03/07/2026 00:00:00", jenis: "Pelanggaran (System)", poin: -10, keterangan: "[Ketidakhadiran] Terdeteksi 1x Alfa tanpa keterangan sah. BK Action: Teguran Lisan.", fotoBukti: "" }
+              ]
+            }
+          };
+          renderSiswaDashboard(dataSiswaDummy);
+        }, 800);
+      }
+    }
+
+    function renderSiswaDashboard(data) {
+      try {
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.innerText = val;
+        };
+
+        const profil = data.profilSiswa || {};
+        
+        setTxt("siswa-welcome", "Hai, " + (profil.nama || "Siswa Baru") + "!");
+        
+        const broadcastBox = document.getElementById("siswa-broadcast-box");
+        if (broadcastBox) broadcastBox.innerText = data.pengumuman || "Belum ada pengumuman hari ini.";
+
+        const btnAsesmen = document.getElementById("siswa-btn-asesmen");
+        if (btnAsesmen) btnAsesmen.setAttribute("href", data.linkAsesmen || "#");
+        
+        setTxt("siswa-profil-nama", profil.nama || "-");
+        setTxt("siswa-profil-id", profil.userId || "-");
+        setTxt("siswa-profil-gugus", profil.gugus || "-");
+        
+        const st = profil.statusHariIni || "Belum Diabsen";
+        setTxt("siswa-absen-status", st);
+        setTxt("siswa-absen-time", (profil.totalAlfa || 0) + "x Alfa");
+        
+        const iconBox = document.getElementById("siswa-absen-icon");
+        if (iconBox) {
+          if (st === "Hadir") {
+            iconBox.className = "w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-2xl";
+          } else if (st === "Belum Diabsen") {
+            iconBox.className = "w-14 h-14 rounded-2xl bg-slate-500/15 text-slate-400 flex items-center justify-center text-2xl";
+          } else {
+            iconBox.className = "w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-2xl";
+          }
+        }
+
+        const skor = profil.totalSkor !== undefined ? profil.totalSkor : 100;
+        setTxt("siswa-skor-kedisiplinan", skor);
+        
+        const statusBadge = document.getElementById("siswa-skor-status");
+        if (statusBadge) {
+          if (skor > 100) {
+            statusBadge.className = "text-xs font-extrabold px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/20";
+            statusBadge.innerText = "Sangat Terpuji";
+          } else if (skor >= 85) {
+            statusBadge.className = "text-xs font-extrabold px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/20";
+            statusBadge.innerText = "Disiplin / Aman";
+          } else if (skor >= 60) {
+            statusBadge.className = "text-xs font-extrabold px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/20";
+            statusBadge.innerText = "Cukup Kritis";
+          } else {
+            statusBadge.className = "text-xs font-extrabold px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/20";
+            statusBadge.innerText = "SP / Hubungi BK";
+          }
+        }
+
+        const tbody = document.getElementById("siswa-riwayat-poin-tbody");
+        if (tbody) {
+          const riwayat = profil.riwayatPoin || [];
+          if (riwayat.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500 italic">Belum ada riwayat poin (Skor Dasar Anda: 100 Poin).</td></tr>`;
+            return;
+          }
+          
+          tbody.innerHTML = riwayat.map(row => {
+            let labelPoin = row.poin > 0 ? `<span class="text-emerald-400 font-bold">+${row.poin}</span>` : `<span class="text-rose-400 font-bold">${row.poin}</span>`;
+            let labelJenis = row.jenis.includes("Prestasi") 
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-bold">Prestasi</span>` 
+              : `<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 text-[10px] font-bold">Pelanggaran</span>`;
+              
+            let imgButton = "-";
+            if (row.fotoBukti && row.fotoBukti.startsWith("http")) {
+              imgButton = `<a href="${row.fotoBukti}" target="_blank" class="px-2.5 py-1 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 rounded-lg font-bold hover:underline">Buka Bukti <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i></a>`;
+            }
+            
+            return `
+              <tr class="hover:bg-slate-900/20 text-slate-300">
+                <td class="p-3.5 text-slate-500 font-mono text-[10px]">${row.tanggal || ''}</td>
+                <td class="p-3.5">${labelJenis}</td>
+                <td class="p-3.5">${labelPoin}</td>
+                <td class="p-3.5 font-medium">${row.keterangan || ''}</td>
+                <td class="p-3.5 text-center">${imgButton}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      } catch (siswaRenderError) {
+        console.error("Fungsi renderSiswaDashboard mengalami crash: ", siswaRenderError);
+        showToast("Error Render UI", "Gagal merender riwayat poin siswa: " + siswaRenderError.toString(), "error");
+      }
+    }
+
+    function switchPanitiaTab(targetTab) {
+      if(targetTab === 'absen') {
+        document.getElementById("panitia-absen-sec").classList.remove("hidden");
+        document.getElementById("panitia-kedisiplinan-sec").classList.add("hidden");
+        document.getElementById("tab-absen").className = "px-6 py-3 text-sm font-bold text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-2 whitespace-nowrap transition-all";
+        document.getElementById("tab-kedisiplinan").className = "px-6 py-3 text-sm font-medium text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition-all";
+      } else {
+        document.getElementById("panitia-absen-sec").classList.add("hidden");
+        document.getElementById("panitia-kedisiplinan-sec").classList.remove("hidden");
+        document.getElementById("tab-absen").className = "px-6 py-3 text-sm font-medium text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition-all";
+        document.getElementById("tab-kedisiplinan").className = "px-6 py-3 text-sm font-bold text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-2 whitespace-nowrap transition-all";
+        eksekusiLiveSearch();
+      }
+    }
+  </script>
+</body>
+</html>
